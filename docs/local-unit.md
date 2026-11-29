@@ -2,7 +2,7 @@
 
 [← Back to the main page](../README.md)
 
-One SD card image runs on both the **Raspberry Pi Zero 2W** and the **Raspberry Pi 5**. Download `wireless-hdmi-from-usb-webcam_local-<version>.img.xz` from the [latest release](https://github.com/dalogue1/wireless-hdmi-from-usb-webcam/releases/latest) and write it with Raspberry Pi Imager (**Use custom**, no OS customisation) or balenaEtcher. The image is based on Raspberry Pi OS Lite (64-bit).
+One SD card image runs on both the **Raspberry Pi Zero 2W** and the **Raspberry Pi 5**. Download `wireless-hdmi-from-usb-webcam_local-<version>.img.xz` from the [latest release](https://github.com/dalogue1/wireless-hdmi-from-usb-webcam/releases/latest) and write it with Raspberry Pi Imager (**Use custom**, no OS customisation) or balenaEtcher. The image is based on Raspberry Pi OS Lite 64-bit, **Trixie** (Debian 13), release 2026-10-06.
 
 There is nothing to log into: the image has no SSH and no preset password, on purpose. All settings are in [`webcamext.txt`](settings.md#local-unit-pi-webcamexttxt) on the card's boot partition.
 

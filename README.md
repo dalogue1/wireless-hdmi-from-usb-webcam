@@ -1,13 +1,15 @@
 # Wireless HDMI from USB Webcam
 
-**Put a USB webcam anywhere and watch it on a TV, without a cable.** A small ESP32-S31 board streams the webcam's picture and sound over its own Wi-Fi network to a Raspberry Pi plugged into the TV's HDMI port. No home network, no app, no Linux login.
+**Put a USB webcam anywhere and watch it on a TV, without a cable.** The new ESP32-S31 board (the *remote*) streams the webcam's picture and sound over its own Wi-Fi network to a Raspberry Pi (the *local* unit) plugged into the TV's HDMI port. No soldering, no programming, no home network.
 
 ![USB webcam on the remote ESP32-S31 board, its own Wi-Fi link, the local Raspberry Pi, and the TV](docs/images/system.svg)
 
 Made for a **birdhouse camera**: the webcam goes outside where the birds are, the TV stays indoors. It works for anything you want to see on a screen in another room.
 
+* **No soldering:** the webcam's USB-A socket plugs onto the S31's header pins with a [jumper-socket cable](docs/usb-a-socket.md).
+* **No build tools:** the S31 is flashed from the browser with a [web flasher](https://dalogue1.github.io/wireless-hdmi-from-usb-webcam/flash/). No Arduino IDE or other build environment.
+* **No Pi setup:** write the ready-made SD card image and plug the Pi in. The image is built on Raspberry Pi OS Lite 64-bit (**Trixie**); there's nothing to configure in it, and no login.
 * **1080p at 30 fps, H.264**, with the webcam's microphone. Tested for 11.5 hours straight without a dropout.
-* Works out of the box: flash the remote, write the SD card, plug both in.
 * The remote and the Pi have their own network (`WebcamExt-1`); nothing joins your home Wi-Fi.
 * A stats line on the TV shows frame rate, signal strength and losses (it can be turned off).
 
