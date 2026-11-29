@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireless HDMI from USB Webcam - web flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#1d2433;line-height:1.5}
+h1{font-size:24px;margin-bottom:4px}h2{font-size:18px;margin:28px 0 8px}
+.sub{color:#5b6475;margin-top:0}
+.board{border:1px solid #d5d9e0;border-radius:10px;padding:16px 18px;margin:14px 0;background:#fafbfc}
+.board h2{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
+esp-web-install-button button,.btn{font:inherit;font-size:15px;padding:9px 16px;border-radius:8px;border:1px solid #2f5fb3;background:#2f6fd6;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:#fff;color:#2f5fb3}
+.note{font-size:14px;color:#5b6475}
+.warn{background:#fff6e5;border:1px solid #f0c36d;border-radius:8px;padding:10px 14px;font-size:14px}
+code{background:#eef0f4;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<p class="note" style="margin:0 0 8px"><a href="../">&larr; Back to the main page</a></p>
+<h1>Wireless HDMI from USB Webcam</h1>
+<p class="sub">Remote firmware. The Raspberry Pi side is an SD card image: see <a href="https://github.com/dalogue1/wireless-hdmi-from-usb-webcam/releases/latest">the latest release</a>.</p>
+
+<p class="warn" id="nosupport" hidden>This browser can't flash boards. Use <b>Chrome or Edge on a desktop computer</b> (Windows, macOS, Linux).</p>
+
+<div class="board">
+  <h2>ESP32-S31 remote (USB webcam), firmware 0.8.3</h2>
+  <p>The one-click installer doesn't support the ESP32-S31 yet. Use Espressif's own browser flasher instead:</p>
+  <ol>
+    <li>Download the image below.</li>
+    <li>Plug the S31's <b>UART</b> USB-C port into this computer.</li>
+    <li>Open <a href="https://espressif.github.io/esptool-js/">espressif.github.io/esptool-js</a>, click <b>Connect</b> and choose the board's port.</li>
+    <li>Enter the flash address shown next to the file, choose the file, click <b>Program</b>, then press the board's <b>RESET</b> button.</li>
+  </ol>
+  <div class="row">
+    <a class="btn" href="../firmware/wireless-hdmi-from-usb-webcam-remote-s31-0.8.3-full.bin" download>Full install (0x0)</a>
+    <a class="btn alt" href="../firmware/wireless-hdmi-from-usb-webcam-remote-s31-0.8.3-update.bin" download>Update, keeps settings (0x10000)</a>
+  </div>
+  <p class="note">Full install: the first time, or to start over (resets CONFIG.TXT). Update: the program only. Command-line steps: <a href="../docs/flashing.html">Flashing the remote</a>.</p>
+</div>
+
+<div class="board">
+  <h2>XIAO ESP32S3 Sense remote, firmware 0.1.0 (preview, untested)</h2>
+  <p><b>Hold the BOOT button while you plug the board in</b> with a USB data cable, then release it (otherwise no device appears). Click Install, choose its port, and press <b>RESET</b> when it's done.</p>
+  <div class="row">
+    <esp-web-install-button manifest="sense-install.json"><button slot="activate">Install XIAO Sense remote</button><span slot="unsupported"></span></esp-web-install-button>
+  </div>
+  <p class="note">See <a href="../docs/xiao-sense.html">XIAO ESP32S3 Sense remote</a>.</p>
+</div>
+
+<p class="note">Full instructions: <a href="../">the main page</a> (source code: <a href="https://github.com/dalogue1/wireless-hdmi-from-usb-webcam">GitHub</a>)</p>
+<script>
+if (!("serial" in navigator)) document.getElementById("nosupport").hidden = false;
+</script>
+</body>
+</html>

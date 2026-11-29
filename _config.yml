@@ -1,0 +1,10 @@
+# GitHub Pages: serves the main page (README.md), docs/, the web flasher (flash/)
+# and the firmware images it installs (firmware/).
+title: Wireless HDMI from USB Webcam
+exclude:
+  - remote
+  - local
+  - espressif-patches
+  - hardware
+  - tools
+  - CHANGELOG.md

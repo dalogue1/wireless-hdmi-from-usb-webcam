@@ -1,0 +1,38 @@
+# WebcamExt local unit settings (Raspberry Pi Zero 2W or Pi 5)
+# Edit on any PC, save, and restart the Pi.
+
+# Link number: joins the remote's Wi-Fi network "WebcamExt-<link>"
+link=1
+
+# Must match the remote's Wi-Fi password (8+ characters)
+password=webcamext
+
+# Wi-Fi country code (two letters)
+country=US
+
+# UDP port the remote streams to
+port=5004
+
+# 1 = show a stats line along the bottom (fps, Mbps, lost frames), 0 = off
+show_stats=1
+
+# Screen resolution: the Pi drives the TV at 1080p, set by
+#   video=HDMI-A-1:1920x1080@60   at the end of cmdline.txt
+# The camera picture is never larger than 1080p, so a 4K mode only costs speed.
+# To use the TV's own preferred mode instead, delete that part of cmdline.txt.
+
+# Display: auto = the Pi's display hardware scales the video (smooth, fast).
+# overlay = like auto, but the background screen stays on under the video
+# (only for testing).
+# fb = the older method that draws every frame on the processor. Only use
+# fb if the picture does not appear with auto.
+display=auto
+
+# Log: 1 = the local unit writes webcamext-log.txt on this drive (display
+# setup, errors, and the stats line once a second) -- for troubleshooting.
+# 0 = off (normal use).
+log_file=0
+
+# H.264 after a lost packet: 1 = keep playing (some smearing until the
+# camera's next keyframe), 0 = freeze until the next keyframe.
+h264_conceal=1

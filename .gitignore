@@ -1,0 +1,6 @@
+build/
+remote/*/build/
+*.img
+*.img.xz
+*.zip
+*.zip.part-*

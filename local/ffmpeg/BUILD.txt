@@ -1,0 +1,18 @@
+The receiver statically links FFmpeg 7.1.1 (libavcodec + libavutil, LGPL 2.1)
+for H.264 software decoding on the Raspberry Pi 5. Source: https://ffmpeg.org
+(git tag n7.1.1). Only the H.264 decoder and parser are built:
+
+  configure --disable-everything --disable-programs --disable-doc --disable-network \
+    --disable-autodetect --disable-avdevice --disable-avformat --disable-swscale \
+    --disable-swresample --disable-avfilter --enable-decoder=h264 --enable-parser=h264 \
+    --enable-static --disable-shared --enable-pthreads --disable-debug \
+    --enable-cross-compile --arch=aarch64 --target-os=linux --cc="zig cc -target aarch64-linux-musl"
+  make && make install
+  make libavcodec/aom_film_grain.o && ar rs <prefix>/lib/libavcodec.a libavcodec/aom_film_grain.o
+    (7.1.1's minimal H.264-only build leaves this object out of libavcodec.a)
+
+To relink the receiver against a different FFmpeg build, use the sources in
+this folder:
+  zig cc -target aarch64-linux-musl -O2 -static -s -o webcamext-rx webcamext-rx.c v4l2dec.c swdec.c \
+    -I<libjpeg-turbo>/include -I<ffmpeg>/include <libjpeg-turbo>/lib/libturbojpeg.a \
+    <ffmpeg>/lib/libavcodec.a <ffmpeg>/lib/libavutil.a -lpthread -lm

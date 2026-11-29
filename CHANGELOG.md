@@ -1,0 +1,14 @@
+# Changelog
+
+Newest first. Remote = ESP32-S31 remote firmware; local = Raspberry Pi SD image.
+
+| Version | Change |
+|:---|:---|
+| Remote 0.8.3 | Keeps the current format when no hello is heard (no H.264/MJPEG flapping on a weak link) |
+| Remote 0.8.2 | Recovery watchdog: restarts the S31 if a plugged-in webcam isn't streaming for 45 s or the camera task hangs 30 s (at most 5 in a row); keyframe requests can't flood the event queue |
+| Local 0.7.8 | H.264 queue 16 frames; `skipped` counts frames, not packets |
+| Remote 0.8.1 / local 0.7.7 | Heartbeat (`cam=` in the hello reply), webcam mic fix, `fixed_fps`, `debug`, mode changes by close and reopen, log file off by default |
+| Remote 0.8.0 | 1080p30 via high-bandwidth isochronous USB (3 packets per microframe) |
+| Remote 0.7.9 / local 0.7.6 | First stable webcam picture (720p15); H.264 keeps playing after a loss |
+| Local 0.7.5 | Fixed glitched frames on the Zero 2W (layout race while the stats box was drawn) |
+| XIAO Sense remote 0.1.0 | First build, untested on hardware |

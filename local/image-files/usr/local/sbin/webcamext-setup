@@ -1,0 +1,41 @@
+#!/bin/sh
+# Runs at every boot before NetworkManager: applies /boot/firmware/webcamext.txt
+CFG=/boot/firmware/webcamext.txt
+get() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$CFG" 2>/dev/null | tr -d '\r' | tail -n1; }
+LINK=$(get link);         [ -n "$LINK" ] || LINK=1
+PASS=$(get password);     [ -n "$PASS" ] || PASS=webcamext
+COUNTRY=$(get country);   [ -n "$COUNTRY" ] || COUNTRY=US
+SSID="WebcamExt-$LINK"
+
+# Wi-Fi regulatory country, and make sure the radio isn't blocked
+iw reg set "$COUNTRY" 2>/dev/null
+rfkill unblock wifi 2>/dev/null
+mkdir -p /var/lib/NetworkManager
+printf '[main]\nNetworkingEnabled=true\nWirelessEnabled=true\nWWANEnabled=true\n' > /var/lib/NetworkManager/NetworkManager.state
+
+F=/etc/NetworkManager/system-connections/webcamext.nmconnection
+cat > "$F.new" <<EON
+[connection]
+id=webcamext
+type=wifi
+autoconnect=true
+autoconnect-retries=0
+
+[wifi]
+mode=infrastructure
+ssid=$SSID
+powersave=2
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk=$PASS
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=ignore
+EON
+chmod 600 "$F.new"
+mv "$F.new" "$F"
+echo "webcamext-setup: network $SSID, country $COUNTRY"

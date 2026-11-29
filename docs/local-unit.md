@@ -1,0 +1,47 @@
+# The local unit (Raspberry Pi)
+
+[← Back to the main page](../README.md)
+
+One SD card image runs on both the **Raspberry Pi Zero 2W** and the **Raspberry Pi 5**. Download `wireless-hdmi-from-usb-webcam_local-<version>.img.xz` from the [latest release](https://github.com/dalogue1/wireless-hdmi-from-usb-webcam/releases/latest) and write it with Raspberry Pi Imager (**Use custom**, no OS customisation) or balenaEtcher. The image is based on Raspberry Pi OS Lite (64-bit).
+
+There is nothing to log into: the image has no SSH and no preset password, on purpose. All settings are in [`webcamext.txt`](settings.md#local-unit-pi-webcamexttxt) on the card's boot partition.
+
+## What it does
+
+At start-up the Pi joins the remote's network `WebcamExt-1`, tells the remote once a second what it can decode, and shows the picture full screen. While it waits it shows a status screen: no network yet, *Remote connected - waiting for video*, or *Remote connected - the camera is sending no picture*.
+
+* **Pi Zero 2W:** H.264 is decoded in hardware.
+* **Pi 5:** H.264 is decoded in software (FFmpeg), easily fast enough for 1080p at 30 fps.
+* MJPEG is decoded with libjpeg-turbo on both.
+* The Pi's display hardware scales the picture to the TV; the stats line sits on its own layer.
+* Bluetooth is off, so it doesn't share the radio with the Wi-Fi.
+
+## The stats line
+
+Along the bottom of the screen (turn it off with `show_stats = 0` in the remote's `CONFIG.TXT`):
+
+* `fps`: frames shown per second; it should be close to what the remote sends (up to 30).
+* `skipped`: frames the Pi couldn't show; it should stay near 0.
+* `lost`: frames damaged on the way.
+* Signal strength and the Wi-Fi rates: `in` (remote to Pi, the video) and `out`.
+* `flip N ms`: time for a frame to reach the screen; 10–17 ms is normal.
+* `underruns`: the display hardware ran out of time; it should stay at 0.
+
+### Reading the signal number
+
+| Signal | Meaning |
+|:---|:---|
+| −30 to −60 dBm | Strong. Fine for 1080p. |
+| −60 to −70 dBm | OK. Watch the `lost` count. |
+| −70 to −80 dBm | Weak. Expect freezes. Move the Pi or improve the antennas. |
+| below −80 dBm | Too far for video. |
+
+## Raspberry Pi 5 notes
+
+* Use the micro-HDMI port next to the USB-C power socket (HDMI0).
+* A 5 V 3 A USB-C supply is enough, since nothing is plugged into the Pi's USB ports.
+* The link stays on 2.4 GHz: the S31 has no 5 GHz radio.
+
+## If the picture doesn't appear
+
+If you see the status screen but no video, or a black screen: put the card in a computer, change `display=auto` to `display=fb` in `webcamext.txt`, and boot the Pi again. That uses the older drawing method, which works on any display.

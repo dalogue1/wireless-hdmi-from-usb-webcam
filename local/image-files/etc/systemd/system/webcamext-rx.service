@@ -1,0 +1,15 @@
+[Unit]
+Description=WebcamExt local unit (stream to HDMI)
+After=systemd-modules-load.service webcamext-setup.service
+
+[Service]
+ExecStart=/usr/local/bin/webcamext-rx
+Restart=always
+RestartSec=2
+Nice=-10
+# The local program pings systemd every second; if it ever hangs it is restarted.
+WatchdogSec=20
+NotifyAccess=main
+
+[Install]
+WantedBy=multi-user.target

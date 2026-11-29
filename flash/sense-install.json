@@ -1,0 +1,14 @@
+{
+  "name": "Wireless HDMI from USB Webcam - remote (XIAO ESP32S3 Sense)",
+  "version": "0.1.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "../firmware/wireless-hdmi-from-usb-webcam-remote-xiao-sense-0.1.0-full.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

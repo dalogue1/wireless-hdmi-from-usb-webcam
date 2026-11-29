@@ -1,0 +1,4 @@
+libespressif__usb.a: Espressif esp-usb "usb" component 1.6.1 (host/usb), built for the ESP32-S31
+with the Arduino core esp32s31-libs 4.0.0 flags and CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=4096
+(the shipped library uses 256, too small for webcam configuration descriptors).
+Source and licence: https://github.com/espressif/esp-usb (Apache-2.0).
