@@ -8,16 +8,18 @@ The webcam plugs into the S31's **high-speed USB host**, which is on two header 
 
 ## Wiring
 
-![Adafruit 4449 wires to the S31 header: black to GND, red to +5V, white to DM, green to DP](images/usb-a-wiring.svg)
+![Adafruit 4449 wires to the S31 header: black to GND, red to +5V (the NC pin after it stays empty), white to DM, green to DP](images/usb-a-wiring.svg)
 
 | Wire | Signal | S31 header pin (silkscreen) | Where |
 |:---|:---|:---|:---|
-| Red | 5 V to the webcam | **+5V** | left header, second pin from the USB-C end (L30) |
+| Red | 5 V to the webcam | **+5V** | left header, second pin from the USB-C end (L30), just before NC |
 | Black | ground | **GND** | left header, third pin from the USB-C end (L29) |
 | White | D− | **DM** | right header, second pin from the USB-C end (R30) |
 | Green | D+ | **DP** | right header, last pin at the USB-C end (R31) |
 
 Go by the names printed on the board. Pin numbers count from the antenna end (pin 1) and are not printed.
+
+* **The last pin on the left, at the USB-C end, is NC** (not connected). +5V is the pin *before* it, so don't put the red wire on the end pin; leave NC empty.
 
 * **D− to DM, D+ to DP.** With the data wires swapped, the webcam isn't found.
 * **Red to +5V, never 3V3.** Webcams need 5 V. The board's +5V pin comes from whichever USB-C port is powered.
