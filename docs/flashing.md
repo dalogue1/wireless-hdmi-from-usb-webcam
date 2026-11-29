@@ -26,10 +26,10 @@ The project's one-click [web flasher](../flash/) can't flash the S31 yet: it use
 With [esptool](https://docs.espressif.com/projects/esptool/) 5 or later, on the UART port:
 
     # update, keeps settings
-    esptool --chip esp32s31 -p /dev/ttyUSB0 -b 921600 write-flash 0x10000 wireless-hdmi-from-usb-webcam-remote-s31-0.8.3-update.bin
+    esptool --chip esp32s31 -p /dev/ttyUSB0 -b 921600 write-flash 0x10000 wireless-hdmi-from-usb-webcam-remote-s31-0.8.4-update.bin
 
     # first install or start over, resets settings
-    esptool --chip esp32s31 -p /dev/ttyUSB0 -b 921600 write-flash 0x0 wireless-hdmi-from-usb-webcam-remote-s31-0.8.3-full.bin
+    esptool --chip esp32s31 -p /dev/ttyUSB0 -b 921600 write-flash 0x0 wireless-hdmi-from-usb-webcam-remote-s31-0.8.4-full.bin
 
 On Windows the port is `COM3` or similar; on macOS `/dev/cu.usbserial-…`.
 

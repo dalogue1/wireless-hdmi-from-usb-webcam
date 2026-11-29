@@ -1,0 +1,42 @@
+#!/bin/sh
+# webcamext-usbmic (local 0.8.0): runs at every boot. Makes the Pi's USB data
+# port a USB microphone called "Webcam Mic <link>" (48 kHz stereo), carrying
+# the remote's sound. Nothing happens until a computer is plugged in.
+# usb_mic=0 in webcamext.txt turns it off. Boards without a USB device port
+# (Pi 3B, 3B+) are skipped. Everything here lives in memory (configfs).
+CFG=/boot/firmware/webcamext.txt
+get() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$CFG" 2>/dev/null | tr -d '\r ' | tail -n1; }
+[ "$(get usb_mic)" = "0" ] && { echo "webcamext-usbmic: off (usb_mic=0)"; exit 0; }
+LINK=$(get link); case "$LINK" in ''|*[!0-9]*) LINK=1 ;; esac
+modprobe libcomposite 2>/dev/null
+UDC=$(ls /sys/class/udc 2>/dev/null | head -n1)
+[ -n "$UDC" ] || { echo "webcamext-usbmic: this board has no USB device port"; exit 0; }
+mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
+G=/sys/kernel/config/usb_gadget/webcamext
+[ -d "$G" ] && exit 0
+NAME="Webcam Mic $LINK"
+SER=$(sed -n 's/^Serial[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | tail -c 9)
+mkdir -p "$G" && cd "$G" || exit 0
+echo 0x1d6b > idVendor        # Linux Foundation
+echo 0x0101 > idProduct       # audio gadget
+echo 0x0080 > bcdDevice       # 0.8.0
+echo 0x0200 > bcdUSB
+mkdir -p strings/0x409
+echo "wireless-hdmi-from-usb-webcam" > strings/0x409/manufacturer
+echo "$NAME" > strings/0x409/product
+echo "webcamext-$LINK-$SER" > strings/0x409/serialnumber
+F=functions/uac2.mic
+mkdir -p "$F"
+echo 3 > "$F/c_chmask"        # to the computer: stereo
+echo 48000 > "$F/c_srate"
+echo 2 > "$F/c_ssize"         # 16-bit
+echo 0 > "$F/p_chmask"        # no speaker in the other direction
+[ -e "$F/function_name" ] && echo "$NAME" > "$F/function_name"
+[ -e "$F/c_volume_present" ] && echo 0 > "$F/c_volume_present"
+[ -e "$F/c_mute_present" ] && echo 0 > "$F/c_mute_present"
+mkdir -p configs/c.1/strings/0x409
+echo "$NAME" > configs/c.1/strings/0x409/configuration
+echo 0xC0 > configs/c.1/bmAttributes   # self-powered
+echo 100 > configs/c.1/MaxPower
+ln -s "$G/$F" configs/c.1/
+echo "$UDC" > UDC && echo "webcamext-usbmic: \"$NAME\" on $UDC"

@@ -11,7 +11,15 @@
  *   then  ADPCM nibbles, low nibble first. Stereo: one byte per sample frame
  *         (left = low nibble, right = high nibble). Mono: two samples per byte.
  * Every packet carries its own starting state, so a lost packet costs only
- * its own 20 ms. */
+ * its own 20 ms.
+ *
+ * Since remote 0.8.4 the first byte also selects the coding (same 6-byte
+ * header; samples interleaved left/right when stereo):
+ *   1 = IMA ADPCM, as above                     (audio_compression = high)
+ *   2 = 16-bit PCM, little endian               (audio_compression = none)
+ *   3 = 8-bit G.711 mu-law                      (audio_compression = low)
+ * Packets of type 2 and 3 are kept under 1400 bytes, so they are shorter
+ * than 20 ms at high rates. Receivers before 0.8.0 decode only type 1. */
 #ifndef ADPCM_H
 #define ADPCM_H
 #include <stdint.h>
@@ -110,6 +118,73 @@ static inline int adpcm_packet_decode(const uint8_t *in, int len, int16_t *pcm, 
   }
   *ch_out = ch;
   *rate_out = rate;
+  return n;
+}
+
+/* ---- uncompressed and mu-law packets (types 2 and 3) ---- */
+#define AUDIO_CODEC_ADPCM 1
+#define AUDIO_CODEC_PCM16 2
+#define AUDIO_CODEC_ULAW 3
+
+static inline uint8_t ulaw_encode1(int16_t pcm) {
+  const int BIAS = 0x84, CLIP = 32635;
+  int sign = (pcm >> 8) & 0x80;
+  int v = sign ? -(int)pcm : pcm;
+  if (v > CLIP) v = CLIP;
+  v += BIAS;
+  int exp = 7;
+  for (int mask = 0x4000; (v & mask) == 0 && exp > 0; mask >>= 1) exp--;
+  int mant = (v >> (exp + 3)) & 0x0F;
+  return (uint8_t)~(sign | (exp << 4) | mant);
+}
+static inline int16_t ulaw_decode1(uint8_t u) {
+  u = (uint8_t)~u;
+  int sign = u & 0x80, exp = (u >> 4) & 7, mant = u & 0x0F;
+  int v = ((mant << 3) + 0x84) << exp;
+  v -= 0x84;
+  return (int16_t)(sign ? -v : v);
+}
+
+/* Bytes per sample frame of the coded data (ADPCM: not fixed, returns 0). */
+static inline int audio_frame_bytes(int codec, int ch) {
+  return codec == AUDIO_CODEC_PCM16 ? 2 * ch : codec == AUDIO_CODEC_ULAW ? ch : 0;
+}
+
+/* Encodes n frames of interleaved PCM (ch = 1 or 2) as type 2 or 3.
+ * Returns the payload length. */
+static inline int audio_packet_encode_raw(uint8_t *out, int codec, const int16_t *pcm, int n, int ch, int rate) {
+  uint8_t *p = out;
+  p[0] = (uint8_t)codec; p[1] = (uint8_t)ch;
+  p[2] = rate & 0xFF; p[3] = (rate >> 8) & 0xFF;
+  p[4] = n & 0xFF; p[5] = (n >> 8) & 0xFF;
+  p += 6;
+  for (int i = 0; i < n * ch; i++) {
+    if (codec == AUDIO_CODEC_PCM16) { p[0] = pcm[i] & 0xFF; p[1] = (pcm[i] >> 8) & 0xFF; p += 2; }
+    else *p++ = ulaw_encode1(pcm[i]);
+  }
+  return (int)(p - out);
+}
+
+/* Decodes any audio payload type. Returns frames per channel (or -1) and
+ * sets *ch_out, *rate_out and *codec_out. */
+static inline int audio_packet_decode(const uint8_t *in, int len, int16_t *pcm, int cap, int *ch_out, int *rate_out,
+                                      int *codec_out) {
+  if (len < 6) return -1;
+  if (in[0] == AUDIO_CODEC_ADPCM) {
+    *codec_out = AUDIO_CODEC_ADPCM;
+    return adpcm_packet_decode(in, len, pcm, cap, ch_out, rate_out);
+  }
+  int codec = in[0];
+  if (codec != AUDIO_CODEC_PCM16 && codec != AUDIO_CODEC_ULAW) return -1;
+  int ch = in[1], rate = in[2] | in[3] << 8, n = in[4] | in[5] << 8;
+  if (ch < 1 || ch > 2 || n > cap || rate < 8000 || rate > 48000) return -1;
+  if (len < 6 + n * audio_frame_bytes(codec, ch)) return -1;
+  const uint8_t *p = in + 6;
+  for (int i = 0; i < n * ch; i++) {
+    if (codec == AUDIO_CODEC_PCM16) { pcm[i] = (int16_t)(p[0] | p[1] << 8); p += 2; }
+    else pcm[i] = ulaw_decode1(*p++);
+  }
+  *ch_out = ch; *rate_out = rate; *codec_out = codec;
   return n;
 }
 #endif

@@ -19,6 +19,8 @@
 * **Lower frame rate at dusk:** many webcams slow down in dim light to brighten the picture. `fixed_fps = 1` asks them not to.
 * **No picture on the TV at all:** see [If the picture doesn't appear](local-unit.md#if-the-picture-doesnt-appear).
 * **The Pi's Wi-Fi rejoins about once an hour:** harmless.
+* **No "Webcam Mic" on the computer:** check the cable is in the Zero's port marked **USB** (not PWR) and carries data (some cables are charge-only). On a Pi 4 or 5 it goes through a power/data splitter on the USB-C port. With `log_file=1`, the log's `usb mic:` lines say what the Pi found.
+* **No sound from the USB microphone or on the TV after changing `audio_compression`:** `none` and `low` need local 0.8.0 or later.
 
 ## Serial log
 

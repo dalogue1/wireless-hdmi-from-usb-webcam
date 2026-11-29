@@ -48,7 +48,7 @@
 #include <drm/drm_fourcc.h>
 #include <linux/videodev2.h>
 
-#define VERSION "0.7.9"
+#define VERSION "0.8.0"
 #define NBUF 8
 #define NDEC 3
 
@@ -106,6 +106,7 @@ static int cfg_port = 5004, cfg_stats = 1, cfg_link = 1, cfg_watchdog = 1;
 static char cfg_ssid[64] = "WebcamExt-1";
 static char cfg_decoder[8] = "auto";
 static int cfg_logfile = 0;  // log_file=1 in webcamext.txt turns the log file on
+static int cfg_usb_mic = 1;  // usb_mic=0: no USB microphone on the data port
 static int cfg_conceal = 1;  // H.264: keep decoding after a lost packet (see h264_on_loss)
 static char cfg_display[12] = "auto";  // auto = KMS planes, overlay = KMS but keep the canvas on, fb = old drawing
 
@@ -132,6 +133,7 @@ static void load_config(const char *path) {
     else if (!strcmp(k, "display")) snprintf(cfg_display, sizeof cfg_display, "%s", v);
     else if (!strcmp(k, "log_file")) cfg_logfile = atoi(v);
     else if (!strcmp(k, "h264_conceal")) cfg_conceal = atoi(v);
+    else if (!strcmp(k, "usb_mic")) cfg_usb_mic = atoi(v);
   }
   fclose(f);
   if (cfg_link < 1 || cfg_link > 99) cfg_link = 1;
@@ -1103,11 +1105,26 @@ static int16_t aring[AR_FRAMES * 2];
 static size_t ar_head, ar_tail;     // frames
 static pthread_mutex_t ar_lock = PTHREAD_MUTEX_INITIALIZER;
 static volatile double audio_last;
-static volatile int audio_rate, audio_ch;
+static volatile int audio_rate, audio_ch, audio_codec;
 static unsigned st_apkts;
 static FILE *audio_file;            // test mode: write PCM here instead of aplay
 
 static size_t ar_fill(void) { return (ar_head + AR_FRAMES - ar_tail) % AR_FRAMES; }
+
+// USB microphone (Pi data port as a USB audio device): its own ring, fed with
+// the same 48 kHz stereo frames; usbmic_thread drains it at the computer's pace.
+#define UR_FRAMES (48000)
+static int16_t uring[UR_FRAMES * 2];
+static size_t ur_head, ur_tail;
+static volatile int usbmic_on;      // the thread found the USB audio device
+static volatile double usbmic_last; // last successful write to it
+static size_t ur_fill(void) { return (ur_head + UR_FRAMES - ur_tail) % UR_FRAMES; }
+static void ur_push(int16_t l, int16_t r) {
+  uring[ur_head * 2] = l;
+  uring[ur_head * 2 + 1] = r;
+  ur_head = (ur_head + 1) % UR_FRAMES;
+  if (ur_head == ur_tail) ur_tail = (ur_tail + 1) % UR_FRAMES;
+}
 
 static void ar_push(int16_t l, int16_t r) {
   aring[ar_head * 2] = l;
@@ -1121,11 +1138,11 @@ static void audio_rtp(const uint8_t *p, size_t n) {
   static double pos;          // resampler position (input frames)
   static int16_t prevL, prevR;
   static int lastRate;
-  int ch, rate;
-  int frames = adpcm_packet_decode(p, (int)n, pcm, 2048, &ch, &rate);
+  int ch, rate, codec;
+  int frames = audio_packet_decode(p, (int)n, pcm, 2048, &ch, &rate, &codec);
   if (frames <= 0) return;
   audio_last = now_s();
-  audio_rate = rate; audio_ch = ch;
+  audio_rate = rate; audio_ch = ch; audio_codec = codec;
   pthread_mutex_lock(&q_lock); st_apkts++; st_bytes += n + 12; pthread_mutex_unlock(&q_lock);
   if (rate != lastRate) { pos = 0; lastRate = rate; }
   double step = (double)rate / 48000.0;
@@ -1137,7 +1154,9 @@ static void audio_rtp(const uint8_t *p, size_t n) {
     double f = pos - i;
     int16_t l0 = i < 0 ? prevL : pcm[i * ch], r0 = i < 0 ? prevR : pcm[i * ch + (ch - 1)];
     int16_t l1 = pcm[(i + 1) * ch], r1 = pcm[(i + 1) * ch + (ch - 1)];
-    ar_push((int16_t)(l0 + (l1 - l0) * f), (int16_t)(r0 + (r1 - r0) * f));
+    int16_t l = (int16_t)(l0 + (l1 - l0) * f), r = (int16_t)(r0 + (r1 - r0) * f);
+    ar_push(l, r);
+    if (usbmic_on) ur_push(l, r);
     pos += step;
   }
   pos -= frames;
@@ -1198,6 +1217,96 @@ static void *audio_thread(void *arg) {
       out = NULL;
       logf_("audio: stream ended");
     }
+  }
+  return NULL;
+}
+
+// ---------------------------------------------------------------- USB microphone
+// webcamext-usbmic (at boot) turns the Pi's USB data port into a USB audio
+// device ("Webcam Mic <link>", 48 kHz stereo). Writing to its ALSA card sends
+// sound to the computer, which reads it at its own clock. The resampler below
+// follows that clock: it keeps about 60 ms queued by adjusting the playback
+// speed by up to 0.1 %, so there are no clicks from drift between the
+// remote's microphone and the computer.
+static volatile double usbmic_ppm;   // current speed adjustment
+static volatile int usbmic_fill_ms;  // smoothed queue
+static int usbmic_card(char *id, size_t n) {
+  FILE *f = fopen("/proc/asound/cards", "r");
+  if (!f) return 0;
+  char line[256];
+  int found = 0;
+  while (!found && fgets(line, sizeof line, f)) {
+    int num;
+    char cid[64];
+    if (sscanf(line, " %d [%63[^] ]", &num, cid) == 2 && strstr(line, "UAC2")) { snprintf(id, n, "%s", cid); found = 1; }
+  }
+  fclose(f);
+  return found;
+}
+static void *usbmic_thread(void *arg) {
+  (void)arg;
+  if (!cfg_usb_mic) { logf_("usb mic: off (usb_mic=0)"); return NULL; }
+  const size_t target = 48000 * 60 / 1000;  // 60 ms
+  int16_t buf[480 * 2];                    // 10 ms
+  int logged_missing = 0;
+  signal(SIGPIPE, SIG_IGN);
+  for (;;) {
+    char id[64];
+    if (!usbmic_card(id, sizeof id)) {
+      if (!logged_missing) { logf_("usb mic: no USB audio device (board without a USB device port, or not set up)"); logged_missing = 1; }
+      usbmic_on = 0;
+      sleep(10);
+      continue;
+    }
+    char cmd[200];
+    snprintf(cmd, sizeof cmd, "exec aplay -q -D 'hw:CARD=%s,DEV=0' -t raw -f S16_LE -r 48000 -c 2 "
+             "--buffer-time=40000 --period-time=10000 - 2>/dev/null", id);
+    FILE *out = popen(cmd, "w");
+    if (!out) { sleep(5); continue; }
+    logf_("usb mic: ready on %s (Webcam Mic %d)", id, cfg_link);
+    pthread_mutex_lock(&ar_lock);
+    ur_head = ur_tail = 0;
+    pthread_mutex_unlock(&ar_lock);
+    usbmic_on = 1;
+    double pos = 0, avg = (double)target;
+    int primed = 0;
+    for (;;) {
+      pthread_mutex_lock(&ar_lock);
+      size_t fill = ur_fill();
+      if (fill > target * 4) {  // the computer was not reading: drop the backlog
+        ur_tail = (ur_head + UR_FRAMES - target) % UR_FRAMES;
+        fill = target; pos = 0; avg = (double)target;
+      }
+      avg += (fill - avg) * 0.01;
+      double ppm = (avg - (double)target) / 480.0 * 100.0;  // 10 ms off target -> 100 ppm
+      if (ppm > 1000) ppm = 1000;
+      if (ppm < -1000) ppm = -1000;
+      double step = 1.0 + ppm * 1e-6;
+      if (!primed && fill >= target) primed = 1;
+      int i;
+      for (i = 0; i < 480; i++) {
+        if (!primed || ur_fill() < 2) {  // nothing queued: silence, and wait for the queue to refill
+          primed = 0;
+          buf[2 * i] = buf[2 * i + 1] = 0;
+          continue;
+        }
+        size_t a = ur_tail, b = (ur_tail + 1) % UR_FRAMES;
+        double f = pos;
+        buf[2 * i] = (int16_t)(uring[a * 2] + (uring[b * 2] - uring[a * 2]) * f);
+        buf[2 * i + 1] = (int16_t)(uring[a * 2 + 1] + (uring[b * 2 + 1] - uring[a * 2 + 1]) * f);
+        pos += step;
+        while (pos >= 1.0 && ur_fill() >= 2) { pos -= 1.0; ur_tail = (ur_tail + 1) % UR_FRAMES; }
+      }
+      pthread_mutex_unlock(&ar_lock);
+      usbmic_ppm = ppm;
+      usbmic_fill_ms = (int)(avg * 1000 / 48000);
+      if (fwrite(buf, sizeof buf, 1, out) != 1 || fflush(out) != 0) break;
+      usbmic_last = now_s();
+    }
+    usbmic_on = 0;
+    int st = pclose(out);
+    logf_("usb mic: stopped (status %d), retrying", st);
+    sleep(5);
   }
   return NULL;
 }
@@ -1599,6 +1708,7 @@ int main(int argc, char **argv) {
   for (int i = 0; i < NDEC; i++) pthread_create(&th, NULL, dec_thread, NULL);
   pthread_create(&th, NULL, h264_thread, NULL);
   pthread_create(&th, NULL, audio_thread, NULL);
+  if (!sim_mode) pthread_create(&th, NULL, usbmic_thread, NULL);
   pthread_create(&th, NULL, linkinfo_thread, NULL);
 #ifdef WD_TEST
   if (cfg_watchdog) {
@@ -1659,8 +1769,11 @@ int main(int argc, char **argv) {
                    st_w, st_h, st_shown / dt, st_bytes * 8 / dt / 1e6, st_lost, st_skipped + st_late,
                    st_shown + st_late ? st_dec_ms_sum / (st_shown + st_late) : 0.0);
         if (st_apkts && strlen(stats_line) + 24 < sizeof stats_line)
-          snprintf(stats_line + strlen(stats_line), sizeof stats_line - strlen(stats_line), "  audio %dk %s",
-                   audio_rate / 1000, audio_ch == 2 ? "stereo" : "mono");
+          snprintf(stats_line + strlen(stats_line), sizeof stats_line - strlen(stats_line), "  audio %dk %s %s",
+                   audio_rate / 1000, audio_ch == 2 ? "stereo" : "mono",
+                   audio_codec == AUDIO_CODEC_PCM16 ? "none" : audio_codec == AUDIO_CODEC_ULAW ? "low" : "high");
+        if (usbmic_on && now_s() - usbmic_last < 1.0 && strlen(stats_line) + 12 < sizeof stats_line)
+          snprintf(stats_line + strlen(stats_line), sizeof stats_line - strlen(stats_line), "  usb mic");
         if (use_kms) {
           static long uf0 = -2;
           long uf = kms_underruns();
@@ -1675,7 +1788,7 @@ int main(int argc, char **argv) {
         }
         build_line2(stats_line2, sizeof stats_line2);
         {  // for the log only: processor speed, temperature, throttling flags
-          static char hw[96];
+          static char hw[160];
           long mhz = -1, mc = -1; unsigned long thr = 0; int have_thr = 0;
           FILE *g = fopen("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", "r");
           if (g) { if (fscanf(g, "%ld", &mhz) == 1) mhz /= 1000; fclose(g); }
@@ -1685,6 +1798,9 @@ int main(int argc, char **argv) {
           if (g) { have_thr = fscanf(g, "%lx", &thr) == 1; fclose(g); }
           snprintf(hw, sizeof hw, "cpu %ld MHz %.1f C%s%s", mhz, mc / 1000.0, have_thr ? " throttled 0x" : "", "");
           if (have_thr) snprintf(hw + strlen(hw), sizeof hw - strlen(hw), "%lx", thr);
+          if (usbmic_on)
+            snprintf(hw + strlen(hw), sizeof hw - strlen(hw), "  usbmic %s %d ms %+.0f ppm",
+                     now_s() - usbmic_last < 1.0 ? "live" : "idle", usbmic_fill_ms, usbmic_ppm);
           logf_("hw: %s", hw);
         }
         logf_("%s | %s", stats_line, stats_line2);

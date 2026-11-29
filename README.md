@@ -10,6 +10,7 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 * **No build tools:** the S31 is flashed from the browser with a [web flasher](https://dalogue1.github.io/wireless-hdmi-from-usb-webcam/flash/). No Arduino IDE or other build environment.
 * **No Pi setup:** write the ready-made SD card image and plug the Pi in. The image is built on Raspberry Pi OS Lite 64-bit (**Trixie**); there's nothing to configure in it, and no login.
 * **1080p at 30 fps, H.264**, with the webcam's microphone. Tested for 11.5 hours straight without a dropout.
+* **USB microphone:** plug the Pi into a computer and the webcam's sound shows up there as a microphone, "Webcam Mic 1", at the same time as the TV picture. Handy for BirdNET or any recording program.
 * The remote and the Pi have their own network (`WebcamExt-1`); nothing joins your home Wi-Fi.
 * A stats line on the TV shows frame rate, signal strength and losses (it can be turned off).
 
@@ -28,6 +29,7 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 | Mini-HDMI (Zero 2W) or micro-HDMI (Pi 5) to HDMI cable | 1 | |
 | USB power supplies: 5 V for the remote, the Pi's usual supply for the Pi | 2 | |
 | [Case for the S31](docs/case.md), 3D printed (optional) | 1 | |
+| For the [USB microphone](docs/local-unit.md#usb-microphone) (optional): a USB data cable to the computer; on a Pi 4 or Pi 5 also a USB-C power/data splitter | 1 | |
 
 **Choosing parts**
 

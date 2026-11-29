@@ -50,6 +50,16 @@ dtoverlay=dwc2,dr_mode=host
 
 [pi5]
 dtoverlay=nospi10
+# wireless-hdmi-from-usb-webcam: the USB-C port can act as a USB microphone
+dtoverlay=dwc2,dr_mode=peripheral
+
+[pi4]
+# wireless-hdmi-from-usb-webcam: the USB-C port can act as a USB microphone
+dtoverlay=dwc2,dr_mode=peripheral
+
+[pi02]
+# wireless-hdmi-from-usb-webcam: the USB data port acts as a USB microphone
+dtoverlay=dwc2,dr_mode=peripheral
 
 [all]
 

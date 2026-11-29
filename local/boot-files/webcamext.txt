@@ -39,6 +39,12 @@ log_file=0
 # boot partition) stays writable. 0 = normal writable system (maintenance).
 read_only=1
 
+# USB microphone: the Pi's USB data port (Zero 2W: the port marked USB;
+# Pi 4/5: the USB-C port, through a power/data splitter) shows up on a
+# computer as a microphone named "Webcam Mic <link>", carrying the remote's
+# sound. 1 = on, 0 = off (the port is left alone).
+usb_mic=1
+
 # H.264 after a lost packet: 1 = keep playing (some smearing until the
 # camera's next keyframe), 0 = freeze until the next keyframe.
 h264_conceal=1

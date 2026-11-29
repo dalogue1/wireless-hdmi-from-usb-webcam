@@ -44,7 +44,7 @@
 #define BOOT_PIN       61       // DevKitC-3: BOOT button (header pin "61")
 #define USE_HT40       0        // 1 = 40 MHz channel (faster, more interference)
 #define MAX_RECEIVERS  4
-#define FW_VERSION     "0.8.3"
+#define FW_VERSION     "0.8.4"
 
 // ---------------- settings ----------------
 static Preferences gPrefs;
@@ -71,6 +71,8 @@ static String fmtUptime(uint32_t s) {
 }
 static void ledRaw(uint32_t rgb) { rgbLedWrite(RGB_BUILTIN, rgb >> 16, (rgb >> 8) & 0xFF, rgb & 0xFF); }
 
+static const char *audioCompName(uint8_t c) { return c == 0 ? "none" : c == 1 ? "low" : "high"; }
+
 static String infoText() {
   String t = "wireless-hdmi-from-usb-webcam remote v" FW_VERSION "\r\n\r\n";
   t += "Settings in CONFIG.TXT: ";
@@ -78,9 +80,10 @@ static String infoText() {
   t += gSetWarn;
   char b[240];
   snprintf(b, sizeof b, "\r\nIn use: format=%s resolution<=%ux%u fps<=%u show_stats=%u channel=%u temp_sensor=%u "
-           "usb_mic=%u fixed_fps=%u usb_payload=%u debug=%u\r\n\r\n",
+           "usb_mic=%u audio_compression=%s fixed_fps=%u usb_payload=%u debug=%u\r\n\r\n",
            gSet.format == FMT_H264 ? "h264" : gSet.format == FMT_MJPEG ? "mjpeg" : "auto",
-           gSet.maxW, gSet.maxH, gSet.fps, gSet.showStats, gSet.channel, gSet.tempSensor, gSet.usbMic, gSet.fixedFps,
+           gSet.maxW, gSet.maxH, gSet.fps, gSet.showStats, gSet.channel, gSet.tempSensor, gSet.usbMic,
+           audioCompName(gSet.audioComp), gSet.fixedFps,
            gSet.usbPayload, gSet.debug);
   t += b;
   t += "Chip temperature:\r\n";
@@ -221,21 +224,32 @@ static void onCamFrame(CamFormat fmt, const uint8_t *data, size_t len, int64_t a
   if (n > 0) { gStatFrames++; if (idr) gStatIdr++; }
 }
 
-// ---------------- audio: camera mic (or a test beep) as IMA ADPCM, RTP PT 97 ----------------
+// ---------------- audio: camera mic (or a test beep), RTP PT 97 ----------------
+// Coding follows audio_compression (see adpcm.h): high = IMA ADPCM (20 ms
+// packets), low = 8-bit mu-law, none = 16-bit PCM; the last two are split
+// into packets of at most 1400 bytes.
 static volatile uint32_t gStatAudioPkts = 0;
 
 static void sendAudioPacket(const int16_t *pcm, int frames, int ch, int rate, adpcm_state *st, int64_t startUs) {
   static uint16_t seq = (uint16_t)esp_random();
   static const uint32_t ssrc = esp_random();
-  uint8_t pkt[12 + 6 + 8 + 1000];
-  uint32_t ts = (uint32_t)(startUs * 9 / 100);
-  pkt[0] = 0x80; pkt[1] = 97;
-  pkt[2] = seq >> 8; pkt[3] = seq; seq++;
-  pkt[4] = ts >> 24; pkt[5] = ts >> 16; pkt[6] = ts >> 8; pkt[7] = ts;
-  pkt[8] = ssrc >> 24; pkt[9] = ssrc >> 16; pkt[10] = ssrc >> 8; pkt[11] = ssrc;
-  int n = adpcm_packet_encode(pkt + 12, pcm, frames, ch, rate, st);
-  sendToAll(pkt, 12 + n, nullptr);
-  gStatAudioPkts++;
+  static uint8_t pkt[12 + 1400];
+  const int codec = gSet.audioComp == 0 ? AUDIO_CODEC_PCM16 : gSet.audioComp == 1 ? AUDIO_CODEC_ULAW : AUDIO_CODEC_ADPCM;
+  const int fb = audio_frame_bytes(codec, ch);
+  const int per = fb ? (1400 - 6) / fb : frames;  // frames per packet
+  for (int done = 0; done < frames;) {
+    int n = frames - done < per ? frames - done : per;
+    uint32_t ts = (uint32_t)((startUs + (int64_t)done * 1000000 / rate) * 9 / 100);
+    pkt[0] = 0x80; pkt[1] = 97;
+    pkt[2] = seq >> 8; pkt[3] = seq; seq++;
+    pkt[4] = ts >> 24; pkt[5] = ts >> 16; pkt[6] = ts >> 8; pkt[7] = ts;
+    pkt[8] = ssrc >> 24; pkt[9] = ssrc >> 16; pkt[10] = ssrc >> 8; pkt[11] = ssrc;
+    int len = codec == AUDIO_CODEC_ADPCM ? adpcm_packet_encode(pkt + 12, pcm + done * ch, n, ch, rate, st)
+                                         : audio_packet_encode_raw(pkt + 12, codec, pcm + done * ch, n, ch, rate);
+    sendToAll(pkt, 12 + len, nullptr);
+    gStatAudioPkts++;
+    done += n;
+  }
 }
 
 static void audioTask(void *) {
@@ -256,24 +270,30 @@ static void audioTask(void *) {
       have += usbmic::read(raw + have, need - have, 30);
       if (have < need) continue;
       have = 0;
-      for (size_t i = 0; i < need; i++) pcm[i] = (int16_t)(raw[i] >> 16);
+      // A mono webcam mic arrives as identical left/right: send one channel.
+      const int ch = usbmic::status().channels == 1 ? 1 : 2;
+      const int frames = rate / 50;
+      for (int i = 0; i < frames; i++) {
+        if (ch == 2) { pcm[2 * i] = (int16_t)(raw[2 * i] >> 16); pcm[2 * i + 1] = (int16_t)(raw[2 * i + 1] >> 16); }
+        else pcm[i] = (int16_t)(raw[2 * i] >> 16);
+      }
       int64_t startUs = esp_timer_get_time() - 20000;
-      if (receiverCount()) sendAudioPacket(pcm, rate / 50, 2, rate, st, startUs);
+      if (receiverCount()) sendAudioPacket(pcm, frames, ch, rate, st, startUs);
       continue;
     }
     have = 0;
     if (!camActive() && receiverCount()) {
-      // Test-pattern mode: 32 kHz stereo, a 1 kHz beep for 100 ms every second.
+      // Test-pattern mode: 32 kHz mono, a 1 kHz beep for 100 ms every second.
       if (now < next) { vTaskDelay(pdMS_TO_TICKS((next - now) / 1000 + 1)); continue; }
       const int r = 32000, frames = 640;
       for (int i = 0; i < frames; i++) {
         uint32_t t = tonePhase + i;
         bool on = (t % r) < r / 10;
         int16_t v = on ? (int16_t)(8000 * sinf(2 * 3.14159265f * 1000.0f * (float)(t % r) / r)) : 0;
-        pcm[2 * i] = v; pcm[2 * i + 1] = v;
+        pcm[i] = v;
       }
       if (lastRate != r) { memset(st, 0, sizeof st); lastRate = r; }
-      sendAudioPacket(pcm, frames, 2, r, st, next);
+      sendAudioPacket(pcm, frames, 1, r, st, next);
       tonePhase += frames;
       next += 20000;
       continue;
@@ -414,9 +434,10 @@ void setup() {
   gPrefs.begin("wxr", false);
   gConfigText = gPrefs.getString("config", SETTINGS_DEFAULT_TEXT);
   settingsParse(gConfigText.c_str(), gSet, gSetWarn, sizeof gSetWarn);
-  Serial.printf("[cfg] format=%s resolution<=%ux%u fps<=%u show_stats=%u channel=%u temp_sensor=%u usb_mic=%u fixed_fps=%u usb_payload=%u debug=%u\n",
+  Serial.printf("[cfg] format=%s resolution<=%ux%u fps<=%u show_stats=%u channel=%u temp_sensor=%u usb_mic=%u audio_compression=%s fixed_fps=%u usb_payload=%u debug=%u\n",
                 gSet.format == FMT_H264 ? "h264" : gSet.format == FMT_MJPEG ? "mjpeg" : "auto",
-                gSet.maxW, gSet.maxH, gSet.fps, gSet.showStats, gSet.channel, gSet.tempSensor, gSet.usbMic, gSet.fixedFps,
+                gSet.maxW, gSet.maxH, gSet.fps, gSet.showStats, gSet.channel, gSet.tempSensor, gSet.usbMic,
+                audioCompName(gSet.audioComp), gSet.fixedFps,
                 gSet.usbPayload, gSet.debug);
   if (gSetWarn[0]) Serial.printf("[cfg] problems in CONFIG.TXT:\n%s", gSetWarn);
   if (gSet.tempSensor && !gPrefs.getBool("drive", false)) {   // continuous mode (not in drive mode)

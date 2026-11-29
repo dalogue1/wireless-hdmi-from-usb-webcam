@@ -26,6 +26,20 @@ At start-up the Pi joins the remote's network `WebcamExt-1`, tells the remote on
 * The Pi's display hardware scales the picture to the TV; the stats line sits on its own layer.
 * Bluetooth is off, so it doesn't share the radio with the Wi-Fi.
 
+## USB microphone
+
+From local 0.8.0, the Pi's USB data port can carry the remote's sound to a computer. Plug it in and a microphone named **"Webcam Mic 1"** appears (the number follows `link=` in `webcamext.txt`), 48 kHz stereo, while the picture and sound still go to the TV. No driver is needed on Windows, macOS or Linux, and nothing has to be turned on; `usb_mic=0` turns it off.
+
+| Board | Port | Power |
+|:---|:---|:---|
+| Pi Zero 2W | the micro-USB port marked **USB** | its own supply on the port marked PWR |
+| Pi 4, Pi 5 | the USB-C port | through a USB-C power/data splitter: power from the supply, data to the computer |
+| Pi 3B, 3B+ | none (no USB device port) | |
+
+* The Pi follows the computer's clock: it speeds the sound up or slows it down by up to 0.1 % to keep about 60 ms queued, so there are no clicks from clock drift.
+* A mono webcam mic comes out on both sides. With no sound from the remote, the microphone sends silence rather than disappearing.
+* For the best sound, set `audio_compression = none` on the [remote](settings.md#remote-configtxt).
+
 ## The stats line
 
 Along the bottom of the screen (turn it off with `show_stats = 0` in the remote's `CONFIG.TXT`):
@@ -35,6 +49,8 @@ Along the bottom of the screen (turn it off with `show_stats = 0` in the remote'
 * `lost`: frames damaged on the way.
 * Signal strength and the Wi-Fi rates: `in` (remote to Pi, the video) and `out`.
 * `flip N ms`: time for a frame to reach the screen; 10–17 ms is normal.
+* `audio 32k mono none`: the sound's rate, channels and coding (`none`, `low` or `high`, from the remote's `audio_compression`).
+* `usb mic`: a computer is recording from the [USB microphone](#usb-microphone).
 * `underruns`: the display hardware ran out of time; it should stay at 0.
 * `mem N MB free (min M)`: free memory now, and the lowest since start-up. It should stay well above 100 MB.
 
@@ -57,7 +73,7 @@ Along the bottom of the screen (turn it off with `show_stats = 0` in the remote'
 
 Not tested yet, but these should work with the same SD image:
 
-* **Pi 3 (3B, 3B+, 3A+):** essentially the same chip as the Zero 2W (the 3B+ runs faster). It decodes H.264 in hardware, like the Zero 2W.
+* **Pi 3 (3B, 3B+, 3A+):** essentially the same chip as the Zero 2W (the 3B+ runs faster). It decodes H.264 in hardware, like the Zero 2W. The 3B and 3B+ have no USB device port, so no USB microphone.
 * **Pi 4:** also decodes H.264 in hardware, with plenty of headroom for 1080p30. Use the micro-HDMI port next to the USB-C power socket (HDMI0): the image sets the TV to 1080p on that port.
 
 The image is 64-bit, so the original Pi Zero W, Pi 1 and Pi 2 can't run it. To check a board, look at the stats line: it shows the board model, and `fps` should be close to 30 with `skipped` near 0. Reports are welcome.

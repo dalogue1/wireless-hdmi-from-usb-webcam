@@ -26,6 +26,8 @@ Most people only need the prebuilt [firmware](flashing.md) and the SD image from
 
        arduino-cli compile -b esp32:esp32:esp32s31:FlashSize=16M --libraries remote/libraries remote/S31_TestSrc_Remote
 
+   The Arduino builder runs `ctags` to make function prototypes. Arduino's own ctags works; universal-ctags works too if its `typeref:typename:` fields are renamed to `returntype:` (a one-line `sed` wrapper).
+
    The sketch's `partitions.csv` sets the layout: settings (NVS) at 0x9000, the app at 0x10000 (2 MB; about 94% full), test media at 0x210000.
 4. Build the test media with `remote/tools/make_assets.py`, then merge for a full image:
 
@@ -45,7 +47,7 @@ See [`espressif-patches/README.md`](https://github.com/dalogue1/wireless-hdmi-fr
 * **Image:** Raspberry Pi OS Lite 64-bit (Trixie, 2026-10-06) as the base.
   * `local/boot-files/` go on the FAT boot partition (offset 8 MiB) with mtools.
   * `local/image-files/` and the program (`/usr/local/bin/webcamext-rx`, mode 0755, root-owned) go into the ext4 root partition (offset 520 MiB) with debugfs.
-  * `webcamext-setup.service` and `webcamext-rx.service` must be enabled in the image.
+  * `webcamext-setup.service`, `webcamext-usbmic.service` and `webcamext-rx.service` must be enabled in the image. `boot-files/config.txt` puts the Zero 2W, Pi 4 and Pi 5 USB port in device mode (`dtoverlay=dwc2,dr_mode=peripheral`) for the USB microphone.
   * **Read-only root (0.7.9):** `local/initramfs/webcamext-overlay` is added to both initramfs images on the boot partition (`initramfs8`, `initramfs_2712`) as an `init-bottom` script, by unpacking, adding and repacking them. It puts a RAM overlay over the read-only root unless `read_only=0`.
   * **No swap:** `local/image-files/etc/rpi/swap.conf.d/90-webcamext.conf` sets rpi-swap to `Mechanism=none` (the default keeps a swap file on the SD card).
   * Then compress the image with `xz -6`.

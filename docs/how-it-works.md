@@ -7,7 +7,7 @@
 The remote runs its own Wi-Fi access point, `WebcamExt-1` (password `webcamext`, address 192.168.4.1, 2.4 GHz). The Pi joins it at 192.168.4.2. Nothing joins a home network.
 
 * **Video:** RTP over unicast UDP to port 5004. H.264 (RFC 6184, payload type 96) or MJPEG (RFC 2435).
-* **Sound:** the webcam's microphone (or a test beep), IMA ADPCM, on the same port.
+* **Sound:** the webcam's microphone (or a test beep) on the same port, coded as the remote's `audio_compression` says: 16-bit PCM (`none`), 8-bit µ-law (`low`) or IMA ADPCM (`high`). One channel when the webcam mic is mono. Every packet starts with a 6-byte header (coding, channels, rate, sample count), so the Pi can tell them apart.
 * **Hello:** the Pi sends `WXR1 h264=1 jpeg=1 kf=N ver=…` to UDP 5005 once a second, saying what it can decode. The remote replies `WXS1 show_stats=… temp=… ver=… cam=0/1/2` (`cam`: test patterns / camera picture / camera open but silent).
 * **Format choice:** the remote uses H.264 only when every Pi heard from in the last 3.5 s can decode it. With no hello at all, it keeps the current format, so a weak link doesn't make it flip between H.264 and MJPEG.
 * **Watchdogs:** the Pi counts the remote's reply as a live link, and resets its Wi-Fi only when the remote can't be reached. The remote restarts itself if a plugged-in webcam sends nothing for 45 s or the camera task hangs for 30 s (at most 5 times in a row).
@@ -34,3 +34,5 @@ When a webcam is plugged in, the remote tries the best mode (for example H.264 1
 ## The Pi
 
 One static program, `webcamext-rx`, does everything: Wi-Fi watchdog, hello, RTP reassembly, decoding (V4L2 hardware H.264 on the Zero 2W, FFmpeg on the Pi 5, libjpeg-turbo for MJPEG) and display (KMS/DRM: video on an overlay plane with atomic page flips, the stats line on its own plane). Source: [`local/src/`](https://github.com/dalogue1/wireless-hdmi-from-usb-webcam/tree/main/local/src).
+
+**USB microphone.** At boot, `webcamext-usbmic` sets the Pi's USB device port up as a USB Audio Class 2 device (Linux USB gadget, `f_uac2`, 48 kHz stereo, no speaker), named after the link. `webcamext-rx` sends the same 48 kHz sound it plays on HDMI to that device through a second queue. The computer reads the sound at its own clock; a slow speed adjustment (at most 0.1 %) keeps that queue near 60 ms, so the remote's and the computer's clocks never drift apart.

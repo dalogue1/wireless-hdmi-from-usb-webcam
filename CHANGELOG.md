@@ -4,6 +4,8 @@ Newest first. Remote = ESP32-S31 remote firmware; local = Raspberry Pi SD image.
 
 | Version | Change |
 |:---|:---|
+| Local 0.8.0 | USB microphone: the Pi's USB data port shows up on a computer as "Webcam Mic <link>" (48 kHz stereo) with drift correction; plays all three audio codings; stats line names the coding |
+| Remote 0.8.4 | `audio_compression` setting (none / low / high, default high); a mono webcam mic is sent as one channel; `usb_mic` on by default |
 | Local 0.7.9 | Read-only system on the SD card (changes kept in memory; `read_only=0` turns it off), no swap, free memory in the stats line and log |
 | Remote 0.8.3 | Keeps the current format when no hello is heard (no H.264/MJPEG flapping on a weak link) |
 | Remote 0.8.2 | Recovery watchdog: restarts the S31 if a plugged-in webcam isn't streaming for 45 s or the camera task hangs 30 s (at most 5 in a row); keyframe requests can't flood the event queue |

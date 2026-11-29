@@ -1,0 +1,12 @@
+[Unit]
+Description=WebcamExt: USB microphone on the data port
+After=systemd-modules-load.service local-fs.target
+Before=webcamext-rx.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/webcamext-usbmic
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

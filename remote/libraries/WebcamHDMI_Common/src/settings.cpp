@@ -79,6 +79,11 @@ void settingsParse(const char *text, Settings &s, char *warn, size_t cap) {
       if (!strcmp(v, "1") || !strcmp(v, "on")) s.usbMic = 1;
       else if (!strcmp(v, "0") || !strcmp(v, "off")) s.usbMic = 0;
       else ok = false;
+    } else if (!strcmp(k, "audio_compression")) {
+      if (!strcmp(v, "none")) s.audioComp = 0;
+      else if (!strcmp(v, "low")) s.audioComp = 1;
+      else if (!strcmp(v, "high")) s.audioComp = 2;
+      else ok = false;
     } else if (!strcmp(k, "fixed_fps")) {
       if (!strcmp(v, "1") || !strcmp(v, "on")) s.fixedFps = 1;
       else if (!strcmp(v, "0") || !strcmp(v, "off")) s.fixedFps = 0;

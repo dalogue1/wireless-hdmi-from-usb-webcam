@@ -22,7 +22,8 @@ The remote keeps its settings in its own flash. To edit them:
 | `fps` | `30` | Highest frame rate to ask for |
 | `show_stats` | `1` | Stats line on the TV. The remote's value wins over the Pi's. |
 | `channel` | `6` | Wi-Fi channel, 1–13. Pick 1, 6 or 11, whichever your neighbours use least. |
-| `usb_mic` | `0` | `1` = send the webcam's microphone |
+| `usb_mic` | `1` | `1` = send the webcam's microphone; `0` = a test beep instead |
+| `audio_compression` | `high` | Sound on the Wi-Fi link: `none` = uncompressed 16-bit (best quality), `low` = 8-bit µ-law, `high` = 4-bit ADPCM (least data). `none` and `low` need local 0.8.0 or later. |
 | `fixed_fps` | `0` | `1` = ask the webcam to keep its full frame rate in dim light (the picture gets darker instead). Some webcams ignore it. |
 | `temp_sensor` | `0` | `1` = read the chip temperature every 5 s and show it in the serial log. At `0` it is still read at power-up and when the drive opens. |
 | `usb_payload` | `0` | `0` = automatic (full USB bandwidth first, then 1024 bytes); or a byte limit, 128–4096 |
@@ -50,6 +51,7 @@ Flashing the **update** image keeps `CONFIG.TXT`; flashing the **full** image re
 | `show_stats` | `1` | Stats line (the remote's setting wins) |
 | `display` | `auto` | `auto`; `fb` only if the picture doesn't appear; `overlay` is for testing |
 | `log_file` | `0` | `1` = write `webcamext-log.txt` on the boot partition, for [troubleshooting](troubleshooting.md) |
+| `usb_mic` | `1` | `1` = the Pi's USB data port is a [USB microphone](local-unit.md#usb-microphone) for a computer; `0` = off |
 | `read_only` | `1` | `1` = the system part of the SD card is read-only (changes kept in memory, so the card doesn't wear); `0` = normal writable system, for maintenance |
 | `h264_conceal` | `1` | `1` = keep playing after a lost packet (brief smearing); `0` = freeze until the next keyframe |
 
