@@ -1,4 +1,4 @@
-# WebcamExt local unit settings (Raspberry Pi Zero 2W or Pi 5)
+# WebcamExt local unit settings (Raspberry Pi Zero 2W, Pi 3, Pi 4 or Pi 5)
 # Edit on any PC, save, and restart the Pi.
 
 # Link number: joins the remote's Wi-Fi network "WebcamExt-<link>"
@@ -32,6 +32,12 @@ display=auto
 # setup, errors, and the stats line once a second) -- for troubleshooting.
 # 0 = off (normal use).
 log_file=0
+
+# SD card: 1 = the system part of the card is read-only; anything the Pi
+# writes while running is kept in memory and gone at the next restart, so
+# the card doesn't wear and a power cut can't damage it. This drive (the
+# boot partition) stays writable. 0 = normal writable system (maintenance).
+read_only=1
 
 # H.264 after a lost packet: 1 = keep playing (some smearing until the
 # camera's next keyframe), 0 = freeze until the next keyframe.

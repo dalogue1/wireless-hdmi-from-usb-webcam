@@ -24,6 +24,7 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 | USB webcam, UVC, ideally with H.264 | 1 | <!-- link --> |
 | Raspberry Pi Zero 2W (or Pi 5) | 1 | <!-- link --> |
 | microSD card, 8 GB or larger | 1 | |
+| microSD card reader for your computer: a USB thumb-drive style reader, or the microSD-to-SD adapter that comes with many cards (if your computer has an SD slot) | 1 | |
 | Mini-HDMI (Zero 2W) or micro-HDMI (Pi 5) to HDMI cable | 1 | |
 | USB power supplies: 5 V for the remote, the Pi's usual supply for the Pi | 2 | |
 | [Case for the S31](docs/case.md), 3D printed (optional) | 1 | |
@@ -31,6 +32,7 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 **Choosing parts**
 
 * **Webcam:** any USB Video Class (UVC) webcam. One that offers **H.264** gives the best picture (1080p at about 3 Mbps); an MJPEG-only webcam works too, at a lower size or frame rate.
+* **Card reader:** used to write the SD image, and later to edit the Pi's settings files (`webcamext.txt`, and `config.txt` if ever needed) and to read the Pi's log file if you turn logging on for troubleshooting. All of these are on the card's boot partition, readable on any computer.
 * **Local unit:** a **Pi Zero 2W** decodes H.264 in hardware and is the cheapest choice. A **Pi 5** decodes in software and handles 1080p30 easily.
 * **Budget remote, no webcam needed:** a [Seeed XIAO ESP32S3 Sense](docs/xiao-sense.md), with its built-in camera and microphone, up to 720p MJPEG. *(Preview: not yet tested on hardware.)*
 

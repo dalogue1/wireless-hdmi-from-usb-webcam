@@ -32,6 +32,8 @@ Plug the S31's **UART** USB-C port into a computer and open the port at **115200
 
 Set `log_file=1` in `webcamext.txt`. The Pi then writes `webcamext-log.txt` on the boot partition: the display setup, errors, and the stats line once a second. A fresh log starts at every boot. Put the card in a computer to read it.
 
+Set `log_file=0` again when you're done: the log writes to the SD card every second, and the card lasts longest when the Pi leaves it alone.
+
 ## Checking the remote with a laptop
 
 This shows whether a problem is in the remote or the Pi. You need [FFmpeg](https://ffmpeg.org/)'s `ffplay`.

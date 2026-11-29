@@ -45,4 +45,7 @@ See [`espressif-patches/README.md`](https://github.com/dalogue1/wireless-hdmi-fr
 * **Image:** Raspberry Pi OS Lite 64-bit (Trixie, 2026-10-06) as the base.
   * `local/boot-files/` go on the FAT boot partition (offset 8 MiB) with mtools.
   * `local/image-files/` and the program (`/usr/local/bin/webcamext-rx`, mode 0755, root-owned) go into the ext4 root partition (offset 520 MiB) with debugfs.
-  * `webcamext-setup.service` and `webcamext-rx.service` must be enabled in the image. Then compress it with `xz -6`.
+  * `webcamext-setup.service` and `webcamext-rx.service` must be enabled in the image.
+  * **Read-only root (0.7.9):** `local/initramfs/webcamext-overlay` is added to both initramfs images on the boot partition (`initramfs8`, `initramfs_2712`) as an `init-bottom` script, by unpacking, adding and repacking them. It puts a RAM overlay over the read-only root unless `read_only=0`.
+  * **No swap:** `local/image-files/etc/rpi/swap.conf.d/90-webcamext.conf` sets rpi-swap to `Mechanism=none` (the default keeps a swap file on the SD card).
+  * Then compress the image with `xz -6`.

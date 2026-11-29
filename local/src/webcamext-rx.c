@@ -48,7 +48,7 @@
 #include <drm/drm_fourcc.h>
 #include <linux/videodev2.h>
 
-#define VERSION "0.7.8"
+#define VERSION "0.7.9"
 #define NBUF 8
 #define NDEC 3
 
@@ -1393,9 +1393,25 @@ static void short_model(char *out, size_t n) {
   char *r = strstr(out, " Rev ");
   if (r) *r = 0;
 }
+// Free memory (MemAvailable) in MB, and the lowest value seen since start-up.
+static long mem_free_mb = -1, mem_min_mb = -1;
+static void read_mem(void) {
+  FILE *f = fopen("/proc/meminfo", "r");
+  if (!f) return;
+  char line[128];
+  long kb = -1;
+  while (fgets(line, sizeof line, f))
+    if (sscanf(line, "MemAvailable: %ld kB", &kb) == 1) break;
+  fclose(f);
+  if (kb < 0) return;
+  mem_free_mb = kb / 1024;
+  if (mem_min_mb < 0 || mem_free_mb < mem_min_mb) mem_min_mb = mem_free_mb;
+}
 // Second stats line: link and system info, the things support needs to see.
 static void build_line2(char *out, size_t n) {
-  char up[24], model[64], sig[40] = "", rate[40] = "";
+  char up[24], model[64], sig[40] = "", rate[40] = "", mem[48] = "";
+  read_mem();
+  if (mem_free_mb >= 0) snprintf(mem, sizeof mem, "  mem %ld MB free (min %ld)", mem_free_mb, mem_min_mb);
   fmt_uptime(up, sizeof up);
   short_model(model, sizeof model);
   if (link_dbm) snprintf(sig, sizeof sig, "  %d dBm", link_dbm);
@@ -1403,8 +1419,8 @@ static void build_line2(char *out, size_t n) {
   else if (link_rate) snprintf(rate, sizeof rate, "  %d Mbit/s", link_rate);
   char ch[16] = "?";
   if (link_chan) snprintf(ch, sizeof ch, "%d", link_chan);
-  snprintf(out, n, "Wi-Fi ch %s%s%s  fixes %u/%u  up %s  local %s  remote %s  %s", ch, sig, rate, wd_reconnects,
-           wd_reloads, up, VERSION, remote_ver[0] ? remote_ver : "?", model);
+  snprintf(out, n, "Wi-Fi ch %s%s%s  fixes %u/%u  up %s%s  local %s  remote %s  %s", ch, sig, rate, wd_reconnects,
+           wd_reloads, up, mem, VERSION, remote_ver[0] ? remote_ver : "?", model);
 }
 
 // ---------------------------------------------------------------- status screen

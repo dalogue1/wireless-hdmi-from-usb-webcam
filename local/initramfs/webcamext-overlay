@@ -1,0 +1,52 @@
+#!/bin/sh
+# webcamext-overlay: initramfs-tools init-bottom script (local 0.7.9).
+# Keeps the SD card's root partition read-only: the root file system is
+# mounted read-only underneath, and everything written while running goes to
+# memory (tmpfs) and is gone at the next boot. The boot partition is not
+# affected: webcamext.txt and the log file stay writable.
+# read_only=0 in webcamext.txt boots normally (writable), for maintenance.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+
+. /scripts/functions
+
+ro=1
+# boot partition: same PARTUUID as root, partition 01
+bootdev=""
+case "$ROOT" in
+  PARTUUID=*-02) bootdev="/dev/disk/by-partuuid/${ROOT#PARTUUID=}"; bootdev="${bootdev%-02}-01" ;;
+esac
+if [ -n "$bootdev" ] && [ -b "$bootdev" ]; then
+  modprobe -d "${rootmnt}" vfat 2>/dev/null || modprobe vfat 2>/dev/null
+  mkdir -p /webcamext-boot
+  if mount -t vfat -o ro "$bootdev" /webcamext-boot 2>/dev/null; then
+    v=$(sed -n 's/^[[:space:]]*read_only[[:space:]]*=[[:space:]]*//p' /webcamext-boot/webcamext.txt 2>/dev/null | tr -d '\r ' | tail -n1)
+    umount /webcamext-boot
+    [ "$v" = "0" ] && ro=0
+  fi
+fi
+if [ "$ro" != 1 ]; then
+  log_warning_msg "webcamext: read_only=0, root file system writable"
+  exit 0
+fi
+
+modprobe -d "${rootmnt}" overlay 2>/dev/null || modprobe overlay 2>/dev/null
+mkdir -p /webcamext-lower /webcamext-rw
+if ! mount -t tmpfs -o mode=0755 webcamext-rw /webcamext-rw; then
+  log_failure_msg "webcamext: tmpfs failed, root file system left as is"; exit 0
+fi
+mkdir -p /webcamext-rw/upper /webcamext-rw/work
+mount --move "${rootmnt}" /webcamext-lower
+if mount -t overlay -o lowerdir=/webcamext-lower,upperdir=/webcamext-rw/upper,workdir=/webcamext-rw/work webcamext-root "${rootmnt}"; then
+  mkdir -p "${rootmnt}/media/sd-root" "${rootmnt}/media/ram"
+  mount --move /webcamext-lower "${rootmnt}/media/sd-root"
+  mount --move /webcamext-rw "${rootmnt}/media/ram"
+  log_success_msg "webcamext: root file system read-only, changes kept in memory"
+else
+  # overlay failed: put the original root back and boot normally
+  mount --move /webcamext-lower "${rootmnt}"
+  umount /webcamext-rw
+  log_failure_msg "webcamext: overlay failed, root file system left as is"
+fi
+exit 0

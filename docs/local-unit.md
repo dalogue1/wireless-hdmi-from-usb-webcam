@@ -4,7 +4,17 @@
 
 One SD card image runs on both the **Raspberry Pi Zero 2W** and the **Raspberry Pi 5**. Download `wireless-hdmi-from-usb-webcam_local-<version>.img.xz` from the [latest release](https://github.com/dalogue1/wireless-hdmi-from-usb-webcam/releases/latest) and write it with Raspberry Pi Imager (**Use custom**, no OS customisation) or balenaEtcher. The image is based on Raspberry Pi OS Lite 64-bit, **Trixie** (Debian 13), release 2026-10-06.
 
-There is nothing to log into: the image has no SSH and no preset password, on purpose. All settings are in [`webcamext.txt`](settings.md#local-unit-pi-webcamexttxt) on the card's boot partition.
+There is nothing to log into: the image has no SSH and no preset password, on purpose.
+
+All settings are in [`webcamext.txt`](settings.md#local-unit-pi-webcamexttxt) on the card's boot partition.
+
+## Kind to the SD card
+
+From local 0.7.9 the system part of the card is **read-only**. Anything Raspberry Pi OS writes while running (system logs, the saved clock, network state) is kept in memory and is gone at the next restart. The card doesn't wear, and pulling the power can't damage the system.
+
+* The boot partition (the `bootfs` drive) stays writable, so you can still edit `webcamext.txt` and read the [log file](troubleshooting.md#the-pis-log). The log file is off by default; turn it on only while troubleshooting.
+* There is **no swap**. The Pi has plenty of memory for this one program; the stats line shows how much is free.
+* `read_only=0` in `webcamext.txt` turns the protection off (a normal writable system), for maintenance. Set it back to `1` afterwards.
 
 ## What it does
 
@@ -26,6 +36,7 @@ Along the bottom of the screen (turn it off with `show_stats = 0` in the remote'
 * Signal strength and the Wi-Fi rates: `in` (remote to Pi, the video) and `out`.
 * `flip N ms`: time for a frame to reach the screen; 10–17 ms is normal.
 * `underruns`: the display hardware ran out of time; it should stay at 0.
+* `mem N MB free (min M)`: free memory now, and the lowest since start-up. It should stay well above 100 MB.
 
 ### Reading the signal number
 

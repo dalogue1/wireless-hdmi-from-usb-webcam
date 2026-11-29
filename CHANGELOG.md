@@ -4,6 +4,7 @@ Newest first. Remote = ESP32-S31 remote firmware; local = Raspberry Pi SD image.
 
 | Version | Change |
 |:---|:---|
+| Local 0.7.9 | Read-only system on the SD card (changes kept in memory; `read_only=0` turns it off), no swap, free memory in the stats line and log |
 | Remote 0.8.3 | Keeps the current format when no hello is heard (no H.264/MJPEG flapping on a weak link) |
 | Remote 0.8.2 | Recovery watchdog: restarts the S31 if a plugged-in webcam isn't streaming for 45 s or the camera task hangs 30 s (at most 5 in a row); keyframe requests can't flood the event queue |
 | Local 0.7.8 | H.264 queue 16 frames; `skipped` counts frames, not packets |
