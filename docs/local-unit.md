@@ -42,6 +42,15 @@ Along the bottom of the screen (turn it off with `show_stats = 0` in the remote'
 * A 5 V 3 A USB-C supply is enough, since nothing is plugged into the Pi's USB ports.
 * The link stays on 2.4 GHz: the S31 has no 5 GHz radio.
 
+## Other Raspberry Pi models
+
+Not tested yet, but these should work with the same SD image:
+
+* **Pi 3 (3B, 3B+, 3A+):** essentially the same chip as the Zero 2W (the 3B+ runs faster). It decodes H.264 in hardware, like the Zero 2W.
+* **Pi 4:** also decodes H.264 in hardware, with plenty of headroom for 1080p30. Use the micro-HDMI port next to the USB-C power socket (HDMI0): the image sets the TV to 1080p on that port.
+
+The image is 64-bit, so the original Pi Zero W, Pi 1 and Pi 2 can't run it. To check a board, look at the stats line: it shows the board model, and `fps` should be close to 30 with `skipped` near 0. Reports are welcome.
+
 ## If the picture doesn't appear
 
 If you see the status screen but no video, or a black screen: put the card in a computer, change `display=auto` to `display=fb` in `webcamext.txt`, and boot the Pi again. That uses the older drawing method, which works on any display.
