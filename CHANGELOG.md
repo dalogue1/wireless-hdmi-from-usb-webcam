@@ -12,3 +12,4 @@ Newest first. Remote = ESP32-S31 remote firmware; local = Raspberry Pi SD image.
 | Remote 0.7.9 / local 0.7.6 | First stable webcam picture (720p15); H.264 keeps playing after a loss |
 | Local 0.7.5 | Fixed glitched frames on the Zero 2W (layout race while the stats box was drawn) |
 | XIAO Sense remote 0.1.0 | First build, untested on hardware |
+| S31 case 0.7 | Two bottoms, one lid: a taller "headers" bottom for the no-solder Adafruit 4449 jumper cable, and the slimmer "solder" bottom; lid posts bored for header pin tips |

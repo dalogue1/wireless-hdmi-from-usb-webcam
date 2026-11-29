@@ -17,8 +17,8 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 
 | Part | Qty | Example |
 |:---|:---:|:---|
-| Espressif ESP32-S31-DevKitC (16 MB flash) | 1 | <!-- link --> |
-| USB-A socket on a short cable (pigtail), for the S31's high-speed USB host | 1 | <!-- link --> |
+| Espressif ESP32-S31-DevKitC (16 MB flash), **with headers fitted** | 1 | <!-- link --> |
+| USB-A socket cable with female jumper ends (Adafruit 4449) | 1 | [Adafruit](https://www.adafruit.com/product/4449) |
 | USB webcam, UVC, ideally with H.264 | 1 | <!-- link --> |
 | Raspberry Pi Zero 2W (or Pi 5) | 1 | <!-- link --> |
 | microSD card, 8 GB or larger | 1 | |
@@ -36,12 +36,14 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 
 1. **Flash the remote** from the [web flasher page](https://dalogue1.github.io/wireless-hdmi-from-usb-webcam/flash/) (Chrome or Edge on a desktop computer). The S31 uses Espressif's browser flasher for now; see [Flashing the remote](docs/flashing.md).
 2. **Write the SD card.** Download `wireless-hdmi-from-usb-webcam_local-<version>.img.xz` from the [latest release](https://github.com/dalogue1/wireless-hdmi-from-usb-webcam/releases/latest) and write it with Raspberry Pi Imager (**Use custom**) or balenaEtcher. Put the card in the Pi.
-3. **Plug in.** Webcam into the remote's USB-A socket, power to the remote; Pi to the TV, power to the Pi.
+3. **Connect the USB-A socket cable** to four of the S31's header pins: see [Adding the USB-A socket](docs/usb-a-socket.md). No soldering.
+4. **Plug in.** Webcam into the remote's USB-A socket, power to the remote; Pi to the TV, power to the Pi.
 
 Once the Pi has booted, it joins the remote's network and the picture appears. With no webcam plugged in, the remote sends test patterns and a test beep, which is a handy first check.
 
 ## More
 
+* **[Adding the USB-A socket](docs/usb-a-socket.md)**: the S31's webcam port, wired with jumper sockets
 * **[Settings](docs/settings.md)**: the remote's `CONFIG.TXT`, the Pi's `webcamext.txt`, the BOOT button
 * **[Flashing the remote](docs/flashing.md)**: browser flasher, `esptool`, updating without losing settings
 * **[The local unit (Pi)](docs/local-unit.md)**: the SD image, the stats line, signal strength, Pi 5 notes

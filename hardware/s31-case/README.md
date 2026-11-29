@@ -1,26 +1,44 @@
-# S31 webcam remote case v0.6: home printing or JLC3DP nylon
+# S31 webcam remote case v0.7: two bottoms, one lid
 
-One design, `S31_case_v6.scad`, with a new Customizer setting, `process`:
+One design, `S31_case_v7.scad`, with two Customizer settings:
 
-| `process` | For | Lid lettering | Lid | Wall above USB-C openings | Light pipe wall | Lid clearance | Outside size |
-|---|---|---|---|---|---|---|---|
-| `fdm` (default) | home printer | 0.6 mm deep | 1.6 mm | 1.0 mm | 1.0 mm | 0.25 mm | 45 × 85 × 12.8 mm |
-| `mjf` | JLC3DP MJF nylon PA12 | 0.8 mm deep; every stroke, gap and letter hole ≥ 0.5 mm | 2.0 mm | 1.5 mm | 1.5 mm | 0.3 mm | 45 × 85 × 13.7 mm |
+| `board` | For | Outside height (FDM) |
+|---|---|---|
+| `headers` | **No soldering.** An S31 with header pins fitted (pointing down) and the Adafruit 4449 USB-A cable's four jumper sockets pushed onto +5V, GND, DM and DP. The board stands on four posts, high enough for the sockets and their wires underneath. | about 30 mm |
+| `solder` | **Slimmer.** An S31 without headers, the 4449's jumper sockets cut off and its four wires soldered to the same pads (or a cut USB-A extension cable). Same as v0.6's bottom. | about 13 mm |
 
-The `fdm` result is identical to v0.5. In `mjf` the title is slightly smaller, the
-letters are spaced a little wider, RESET and BOOT sit slightly further apart,
-and the panel groove is 0.5 mm closer to the edge, to make room.
+Both bottoms take the **same lid**. New in v0.7: the lid's six hold-down posts are bored (1.3 mm) so they fit over header pin tips; on a board without headers they press on the pin rings as before.
+
+`process` picks `fdm` (home printer) or `mjf` (JLC3DP nylon PA12):
+
+| `process` | Lid lettering | Lid | Wall above USB-C openings | Light pipe wall | Lid clearance |
+|---|---|---|---|---|---|
+| `fdm` (default) | 0.6 mm deep | 1.6 mm | 1.0 mm | 1.0 mm | 0.25 mm |
+| `mjf` | 0.8 mm deep; every stroke, gap and letter hole ≥ 0.5 mm | 2.0 mm | 1.5 mm | 1.5 mm | 0.3 mm |
+
 `lid_top_mjf.png` shows the MJF lid.
 
 ## Folders
 
-- `JLC3DP_MJF_PA12/`: `S31_case_v6_bottom_MJF.stl` and `S31_case_v6_lid_MJF.stl`, ready to upload.
-- `home_print_FDM/`: STLs and a 3MF with both parts laid out (lid top-face down).
+- `home_print_FDM/`: `S31_case_v7_bottom_headers.stl`, `S31_case_v7_bottom_solder.stl`, `S31_case_v7_lid.stl`, and a 3MF per version with its bottom and the lid laid out (lid top-face down).
+- `JLC3DP_MJF_PA12/`: the same three parts with `_MJF`, ready to upload. Order one bottom (the version you need) and one lid.
+
+## Headers version: what to check
+
+These are estimates until checked on a real board and cable:
+
+| Setting | What it is | Default |
+|---|---|---|
+| `header_spacer` | Black plastic strip of the header, under the board | 2.5 |
+| `socket_len` | Length of one 4449 jumper housing | 14.0 |
+| `wire_room` | Room under the sockets for the wires to bend | 3.0 |
+| `header_supports` | Support posts under the board [x, y], between the header rows; must miss any parts on the board's underside | 4 posts |
+| `pin_tip` (hidden) | How far the pins stick up above the board | 3.0 |
 
 ## Ordering from JLC3DP
 
-1. **Measure the S31 first.** The USB-C, button and LED positions are still estimates; see the measuring table below. Enter your numbers in the Customizer, set `process` to `mjf`, then render (F6) and export each part with `part` set to `bottom` and then `lid`. The STLs in this zip use the estimates.
-2. Upload both STLs, in mm. Choose **MJF, nylon PA12**. Its natural colour is the standard dark grey; a dyed black is usually offered too.
+1. **Measure the S31 first.** The USB-C, button and LED positions are still estimates; see the measuring table below. Enter your numbers in the Customizer, set `process` to `mjf`, then render (F6) and export each part with `part` set to `bottom` and then `lid` (and `board` set to your version). The STLs here use the estimates.
+2. Upload the bottom you need and the lid, in mm. Choose **MJF, nylon PA12**. Its natural colour is the standard dark grey; a dyed black is usually offered too.
 3. Order one of each part.
 
 ### Checked against JLC3DP's MJF guidelines
@@ -29,7 +47,7 @@ and the panel groove is 0.5 mm closer to the edge, to make room.
 - Lettering and panel groove 0.8 mm deep. Strokes, gaps between letters and holes inside letters are all at least 0.5 mm, measured on the exported shapes. Their general table asks for 0.8 mm wide and their MJF page for 0.5 mm wide; 3 mm labels can't reach 0.8 mm on every feature, so 0.5 mm is the target.
 - Lid-to-case clearance 0.3 mm. They list 0.2–0.4 mm for assembled parts.
 - Gaps round the button tongues 0.8 mm. They ask for 0.6 mm for moving parts.
-- Posts 2.2 mm and plungers 2.6 mm diameter; the minimum column is 2.0 mm. The light-pipe hole is 3.0 mm; the minimum hole is 1.5 mm.
+- Posts 2.6 mm (bored 1.3 mm at the tip, 0.65 mm wall) and plungers 2.6 mm diameter; the minimum column is 2.0 mm. The bored post tips may be flagged as thin. The light-pipe hole is 3.0 mm; the minimum hole is 1.5 mm.
 
 Thin by design, and may be flagged in their review:
 - **Button tongues, 1.0 mm thick.** They're meant to flex, and nylon is good at that.
