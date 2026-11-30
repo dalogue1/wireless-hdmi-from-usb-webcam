@@ -29,7 +29,10 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 | Mini-HDMI (Zero 2W) or micro-HDMI (Pi 5) to HDMI cable | 1 | |
 | USB power supplies: 5 V for the remote, the Pi's usual supply for the Pi | 2 | |
 | [Case for the S31](docs/case.md), 3D printed (optional) | 1 | |
-| For the [USB microphone](docs/local-unit.md#usb-microphone) (optional): a USB data cable to the computer; on a Pi 4 or Pi 5 also a USB-C power/data splitter | 1 | |
+| [USB microphone](docs/local-unit.md#usb-microphone), Pi Zero 2W (optional): micro-USB to USB-A **data** cable to the computer | 1 | |
+| [USB microphone](docs/local-unit.md#usb-microphone), Pi 4 or Pi 5 (optional): 8086 USB-C/PWR Splitter | 1 | [PiShop.us](https://www.pishop.us/product/usb-c-pwr-splitter-without-barrel-jack/) |
+| &nbsp;&nbsp;plus a short USB-C to USB-C cable, splitter to Pi | 1 | |
+| &nbsp;&nbsp;plus a USB-C to USB-A **data** cable, splitter to computer (USB-C to USB-C if the computer has only USB-C) | 1 | |
 
 **Choosing parts**
 
