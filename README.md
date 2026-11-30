@@ -29,8 +29,8 @@ Made for a **birdhouse camera**: the webcam goes outside where the birds are, th
 | Mini-HDMI (Zero 2W) or micro-HDMI (Pi 5) to HDMI cable | 1 | |
 | USB power supplies: 5 V for the remote, the Pi's usual supply for the Pi | 2 | |
 | [Case for the S31](docs/case.md), 3D printed (optional) | 1 | |
-| [USB microphone](docs/local-unit.md#usb-microphone), Pi Zero 2W (optional): micro-USB to USB-A **data** cable to the computer | 1 | |
-| [USB microphone](docs/local-unit.md#usb-microphone), Pi 4 or Pi 5 (optional): 8086 USB-C/PWR Splitter | 1 | [PiShop.us](https://www.pishop.us/product/usb-c-pwr-splitter-without-barrel-jack/) |
+| [USB microphone](docs/usb-microphone.md), Pi Zero 2W (optional): micro-USB to USB-A **data** cable to the computer | 1 | |
+| [USB microphone](docs/usb-microphone.md), Pi 4 or Pi 5 (optional): 8086 USB-C/PWR Splitter | 1 | [PiShop.us](https://www.pishop.us/product/usb-c-pwr-splitter-without-barrel-jack/) |
 | &nbsp;&nbsp;plus a short USB-C to USB-C cable, splitter to Pi | 1 | |
 | &nbsp;&nbsp;plus a USB-C to USB-A **data** cable, splitter to computer (USB-C to USB-C if the computer has only USB-C) | 1 | |
 
@@ -56,6 +56,7 @@ Once the Pi has booted, it joins the remote's network and the picture appears. W
 * **[Settings](docs/settings.md)**: the remote's `CONFIG.TXT`, the Pi's `webcamext.txt`, the BOOT button
 * **[Flashing the remote](docs/flashing.md)**: browser flasher, `esptool`, updating without losing settings
 * **[The local unit (Pi)](docs/local-unit.md)**: the SD image, the stats line, signal strength, Pi 5 notes
+* **[USB microphone](docs/usb-microphone.md)**: the webcam's sound on a computer as "Webcam Mic 1"; ports, splitter and cables for each Pi
 * **[Troubleshooting](docs/troubleshooting.md)**: LEDs, the serial log, checking the remote with a laptop
 * **[XIAO ESP32S3 Sense remote](docs/xiao-sense.md)**: the budget remote with a built-in camera
 * **[Case for the S31](docs/case.md)**: 3D-printed case, home printer or JLC3DP nylon

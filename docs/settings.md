@@ -51,7 +51,7 @@ Flashing the **update** image keeps `CONFIG.TXT`; flashing the **full** image re
 | `show_stats` | `1` | Stats line (the remote's setting wins) |
 | `display` | `auto` | `auto`; `fb` only if the picture doesn't appear; `overlay` is for testing |
 | `log_file` | `0` | `1` = write `webcamext-log.txt` on the boot partition, for [troubleshooting](troubleshooting.md) |
-| `usb_mic` | `1` | `1` = the Pi's USB data port is a [USB microphone](local-unit.md#usb-microphone) for a computer; `0` = off |
+| `usb_mic` | `1` | `1` = the Pi's USB data port is a [USB microphone](usb-microphone.md) for a computer; `0` = off |
 | `read_only` | `1` | `1` = the system part of the SD card is read-only (changes kept in memory, so the card doesn't wear); `0` = normal writable system, for maintenance |
 | `h264_conceal` | `1` | `1` = keep playing after a lost packet (brief smearing); `0` = freeze until the next keyframe |
 
