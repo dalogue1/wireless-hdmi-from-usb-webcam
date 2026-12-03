@@ -1,10 +1,11 @@
-// S31 webcam remote case v0.7: ESP32-S31-DevKitC + USB-A socket cable (Adafruit 4449)
+// S31 webcam remote case v0.7.1: ESP32-S31-DevKitC + USB-A socket cable (Adafruit 4449)
 //
 // Two bottoms, one lid (the `board` setting):
 //   headers = no soldering: an S31 with header pins fitted (pointing down), and the
 //             4449's four female jumper sockets pushed onto +5V, GND, DM and DP.
 //             The board sits high enough for the sockets and their wires underneath.
-//   solder  = slimmer: an S31 without headers, the jumper sockets cut off and the
+//   solder  = slimmer: an S31 without headers (or with the plastic strips removed and
+//             the pins clipped to 1.5 mm or less), the jumper sockets cut off and the
 //             four wires soldered to the same pads.
 // Wires: red +5V, black GND, white D- -> DM, green D+ -> DP.
 // The cable leaves the USB-C end beside the two USB-C ports and is clamped
@@ -30,7 +31,7 @@ header_spacer = 2.5;
 socket_len = 14.0;
 // headers: room under the sockets for the wires to bend
 wire_room = 3.0;
-// headers: board support posts under the board [x, y], clear of the header rows (EST, check the underside)
+// board support posts under the board [x, y], both versions, clear of the header rows (EST, check the underside)
 header_supports = [[17.76, 3.0], [9.0, 45.0], [26.5, 45.0], [17.76, 66.0]];
 
 /* [What to show] */
@@ -173,14 +174,9 @@ module bottom() {
         outer_solid(-floor_t, h_in, cb = edge_chamfer);
         linear_extrude(h_in + 1) inner2();
       }
-      // board support: corner pads (solder version) or posts between the header rows (headers)
-      if (hdr) {
-        for (p = header_supports) cylz(p[0], p[1], 4.0, 0, z_board);
-      } else intersection() {
-        union() for (p = [[0, 0], [pcb_w, 0], [0, pcb_l / 2], [pcb_w, pcb_l / 2], [0, pcb_l - 2.5], [pcb_w, pcb_l - 2.5]])
-          bx(p[0] - 2.5, p[1] - 2.5, p[0] + 2.5, p[1] + 2.5, 0, z_board);
-        linear_extrude(z_board) rect2(x0, -clr, pcb_w + clr, y_end);
-      }
+      // board support: posts between the header rows, clear of the pin rows, in both
+      // versions (a board with its headers removed keeps short pin stubs under the edges)
+      for (p = header_supports) cylz(p[0], p[1], 4.0, 0, z_board);
       // cable cradle (lower clamp half)
       difference() {
         bx(cable_x - cw, clamp_y0, min(cable_x + cw, x1), clamp_y1, 0, cable_z);

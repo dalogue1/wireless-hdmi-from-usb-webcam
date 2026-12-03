@@ -7,9 +7,19 @@ A case for the ESP32-S31-DevKitC, with openings for both USB-C ports and the USB
 | Bottom | For | Outside size |
 |:---|:---|:---|
 | **Headers** (no soldering) | S31 with headers fitted, Adafruit 4449 jumper sockets on the pins | about 45 × 85 × 30 mm |
-| **Solder** (slimmer) | S31 without headers, the cable's wires soldered on | about 45 × 85 × 13 mm |
+| **Solder** (slimmer) | S31 without headers (or with them removed), the cable's wires soldered on | about 45 × 85 × 13 mm |
 
-![Cutaway of the headers version: the board on its support posts, the jumper sockets on the pins below it](images/case-headers-cutaway.png)
+### Headers version (no soldering)
+
+![Side section of the headers version, to scale: the board on support posts 19.5 mm above the floor, header pins pointing down; under it the header strip, the jumper sockets on the four pins at the USB-C end, and room for the wires, which run back up to the USB-A cable clamped beside the board](images/case-headers-section.svg)
+
+The board stands on four posts, high enough for the jumper sockets and their wires underneath.
+
+### Solder version (slimmer)
+
+![Side section of the solder version, to scale: the board without headers on four low posts 2 mm above the floor, between the pin rows; the four wires soldered to the pads at the USB-C end and running to the USB-A cable clamped beside the board](images/case-solder-section.svg)
+
+The board sits on four low posts between the pin rows, and the wires are soldered to the top of the board. A board that came **with** headers fits too: pull off the black plastic strips and clip the pins to 1.5 mm or less under the board. The posts stay clear of the pin rows, so the stubs don't hold the board up.
 
 <!-- PHOTO: the printed case -->
 

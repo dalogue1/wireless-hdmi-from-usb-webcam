@@ -5,7 +5,7 @@ One design, `S31_case_v7.scad`, with two Customizer settings:
 | `board` | For | Outside height (FDM) |
 |---|---|---|
 | `headers` | **No soldering.** An S31 with header pins fitted (pointing down) and the Adafruit 4449 USB-A cable's four jumper sockets pushed onto +5V, GND, DM and DP. The board stands on four posts, high enough for the sockets and their wires underneath. | about 30 mm |
-| `solder` | **Slimmer.** An S31 without headers, the 4449's jumper sockets cut off and its four wires soldered to the same pads (or a cut USB-A extension cable). Same as v0.6's bottom. | about 13 mm |
+| `solder` | **Slimmer.** An S31 without headers, or with the plastic strips pulled off and the pins clipped to 1.5 mm or less; the 4449's jumper sockets cut off and its four wires soldered to the same pads (or a cut USB-A extension cable). The board sits on four 2 mm posts between the pin rows (v0.7.1; before that, pads under the board's edges). | about 13 mm |
 
 Both bottoms take the **same lid**. New in v0.7: the lid's six hold-down posts are bored (1.3 mm) so they fit over header pin tips; on a board without headers they press on the pin rings as before.
 

@@ -31,6 +31,6 @@ Plug a webcam into the socket and power the S31. The [serial log](troubleshootin
 
 ## Soldered version
 
-For a slimmer remote, use an S31 **without** headers: cut the four jumper sockets off the 4449 (or cut a USB-A extension cable, keeping the socket end), strip the wires, and solder them to the same four pads with the same colours.
+For a slimmer remote, use an S31 **without** headers (or remove them: pull off the black plastic strips and clip the pins to 1.5 mm or less under the board): cut the four jumper sockets off the 4449 (or cut a USB-A extension cable, keeping the socket end), strip the wires, and solder them to the same four pads with the same colours.
 
 The [case](case.md) has a bottom for each version: the taller **headers** bottom leaves room for the jumper sockets under the board, and the **solder** bottom is about 13 mm tall. Both use the same lid.
