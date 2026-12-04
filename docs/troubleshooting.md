@@ -16,7 +16,7 @@
 
 * **Test patterns instead of the webcam:** check the webcam is in the USB-A socket. The remote restarts itself if a plugged-in webcam sends nothing for 45 s (at most 5 times in a row); the [serial log](#serial-log) says why.
 * **The picture stutters or freezes, LED red:** another network may share the channel. Set `channel = 1`, `6` or `11` in [`CONFIG.TXT`](settings.md), whichever is quietest, and check the [signal number](local-unit.md#reading-the-signal-number).
-* **Lower frame rate at dusk:** many webcams slow down in dim light to brighten the picture. `fixed_fps = 1` asks them not to.
+* **Lower frame rate at dusk:** many webcams slow down in dim light to brighten the picture. `fixed_fps = 1` asks them not to. See [Low light and night viewing](low-light.md).
 * **No picture on the TV at all:** see [If the picture doesn't appear](local-unit.md#if-the-picture-doesnt-appear).
 * **The Pi's Wi-Fi rejoins about once an hour:** harmless.
 * **No "Webcam Mic" on the computer:** check the cable is in the Zero's port marked **USB** (not PWR) and carries data (some cables are charge-only). On a Pi 4 or 5 it goes through a power/data splitter on the USB-C port. With `log_file=1`, the log's `usb mic:` lines say what the Pi found.

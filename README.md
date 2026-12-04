@@ -57,6 +57,7 @@ Once the Pi has booted, it joins the remote's network and the picture appears. W
 * **[Flashing the remote](docs/flashing.md)**: browser flasher, `esptool`, updating without losing settings
 * **[The local unit (Pi)](docs/local-unit.md)**: the SD image, the stats line, signal strength, Pi 5 notes
 * **[USB microphone](docs/usb-microphone.md)**: the webcam's sound on a computer as "Webcam Mic 1"; ports, splitter and cables for each Pi
+* **[Low light and night viewing](docs/low-light.md)**: 15 fps in a dim box, infrared LEDs, removing the C920's IR filter
 * **[Troubleshooting](docs/troubleshooting.md)**: LEDs, the serial log, checking the remote with a laptop
 * **[XIAO ESP32S3 Sense remote](docs/xiao-sense.md)**: the budget remote with a built-in camera
 * **[Case for the S31](docs/case.md)**: 3D-printed case, home printer or JLC3DP nylon

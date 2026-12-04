@@ -24,7 +24,7 @@ The remote keeps its settings in its own flash. To edit them:
 | `channel` | `6` | Wi-Fi channel, 1–13. Pick 1, 6 or 11, whichever your neighbours use least. |
 | `usb_mic` | `1` | `1` = send the webcam's microphone; `0` = a test beep instead |
 | `audio_compression` | `high` | Sound on the Wi-Fi link: `none` = uncompressed 16-bit (best quality), `low` = 8-bit µ-law, `high` = 4-bit ADPCM (least data). `none` and `low` need local 0.8.0 or later. |
-| `fixed_fps` | `0` | `1` = ask the webcam to keep its full frame rate in dim light (the picture gets darker instead). Some webcams ignore it. |
+| `fixed_fps` | `0` | `1` = ask the webcam to keep its full frame rate in dim light (the picture gets darker instead). Some webcams ignore it. See [low light](low-light.md). |
 | `temp_sensor` | `0` | `1` = read the chip temperature every 5 s and show it in the serial log. At `0` it is still read at power-up and when the drive opens. |
 | `usb_payload` | `0` | `0` = automatic (full USB bandwidth first, then 1024 bytes); or a byte limit, 128–4096 |
 | `debug` | `0` | `1` = detailed USB and camera reports in the [serial log](troubleshooting.md#serial-log) |
